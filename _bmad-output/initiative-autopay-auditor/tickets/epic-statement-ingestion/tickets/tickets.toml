@@ -1,0 +1,44 @@
+[[entry]]
+id = 1
+type = "story"
+title = "A consented session turns a statement into transactions"
+description = "The FastAPI service creates a Session on consent, parses an HDFC PDF or CSV into transactions in memory, and deletes the Session on request or after 30 idle minutes. It uses golden-set story 1's synthetic HDFC statements as fixtures."
+verify = "Through the API: give consent, upload the synthetic HDFC PDF, get its transactions back exactly; delete; the Session is gone."
+covers = ["E02-REQ-01", "E02-REQ-02", "E02-REQ-05", "E02-REQ-06", "E02-REQ-07", "E02-REQ-09", "E02-REQ-11", "E02-REQ-12", "E02-REQ-13", "E02-REQ-15"]
+okrs = ["OKR-1", "OKR-9"]
+invariants = ["INV-2", "INV-3", "INV-7", "INV-8", "INV-9"]
+context = ["_bmad-output/initiative-autopay-auditor/arch-spine-autopay-auditor.md"]
+after = ["1.1"]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "All five launch banks parse at Good accuracy"
+description = "SBI, ICICI, Axis and Union Bank parsers join HDFC so every launch bank reaches 99% on the golden set, and unknown layouts get a clear error. The harness from golden-set story 2 proves it."
+verify = "pytest eval/ shows OKR-1 at 99% or higher for all five banks; an unknown PDF returns the unsupported-format error."
+covers = ["E02-REQ-06", "E02-REQ-08", "E02-REQ-14"]
+okrs = ["OKR-1"]
+invariants = ["INV-3"]
+context = ["_bmad-output/initiative-autopay-auditor/arch-spine-autopay-auditor.md"]
+after = [1, "1.2"]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "User unlocks and uploads a password-protected statement in the browser"
+description = "In the Next.js web app a user consents, unlocks a password-protected PDF in the browser, uploads it straight to the API with per-file progress, and can delete their data. It calls the API from story 1."
+verify = "In a phone-sized browser, a user consents, unlocks the synthetic encrypted HDFC PDF, sees progress and the transaction count; the API log shows no password."
+covers = ["E02-REQ-03", "E02-REQ-04", "E02-REQ-10"]
+okrs = ["OKR-9"]
+invariants = ["INV-1", "INV-7"]
+context = ["_bmad-output/initiative-autopay-auditor/arch-spine-autopay-auditor.md"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true

@@ -1,0 +1,29 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Synthetic golden statements for five launch banks"
+description = "A generator writes realistic synthetic PDF, password-protected PDF and CSV statements with full labels for HDFC, SBI, ICICI, Axis and Union Bank. Parsers and the harness use it from Sprint 1."
+verify = "Run the generator; eval/golden holds PDF, encrypted PDF, CSV and labels.json for each of the five banks, with no real names or account numbers."
+covers = ["E01-REQ-01", "E01-REQ-02", "E01-REQ-03", "E01-REQ-04", "E01-REQ-05"]
+okrs = ["OKR-1"]
+invariants = ["INV-9"]
+context = ["_bmad-output/initiative-autopay-auditor/arch-spine-autopay-auditor.md"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "One command grades parsing and gates release"
+description = "pytest eval/ grades the parsers against the golden set, prints OKR scores with detection metrics marked pending, and fails below Passable. It relies on the Transaction model from ingestion story 1."
+verify = "pytest eval/ prints OKR-1 per bank; a deliberately broken parser makes the run fail."
+covers = ["E01-REQ-06", "E01-REQ-07", "E01-REQ-08", "E01-REQ-09", "E01-REQ-10"]
+okrs = ["OKR-1", "OKR-2", "OKR-3", "OKR-4", "OKR-5", "OKR-6", "OKR-7"]
+invariants = ["INV-11"]
+context = ["_bmad-output/initiative-autopay-auditor/arch-spine-autopay-auditor.md"]
+after = ["2.1"]
+hitl = false
+risk = "medium"
+refine = true
