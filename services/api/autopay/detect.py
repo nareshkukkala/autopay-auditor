@@ -44,7 +44,10 @@ def frequency(dates: list[date]) -> str:
     """Nearest period to the median gap; a single debit is yearly (E03-REQ-02, E03-REQ-05)."""
     if len(dates) < 2:
         return "yearly"
-    gap = median((b - a).days for a, b in zip(dates, dates[1:]))
+    gaps = sorted((b - a).days for a, b in zip(dates, dates[1:]))
+    gaps = [g for g in gaps if g >= 5] or gaps  # same-week repeats are duplicates, not a cycle
+    # the typical short gap is the cycle, so one long silence cannot turn a monthly bill into a quarterly one
+    gap = median(gaps[: (len(gaps) + 1) // 2]) if len(gaps) >= 2 else gaps[0]
     return min(PERIODS, key=lambda f: abs(gap - PERIODS[f]))
 
 

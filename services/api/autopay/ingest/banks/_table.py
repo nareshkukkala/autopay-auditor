@@ -26,7 +26,12 @@ class BankSpec:
 
 def _money(text: str) -> Decimal:
     text = (text or "").replace(",", "").strip()
-    return Decimal(text).quantize(Decimal("0.01")) if text else Decimal("0.00")
+    if not text:
+        return Decimal("0.00")
+    d = Decimal(text)
+    if d != d.quantize(Decimal("0.01")):
+        raise ValueError("amount has more than 2 decimals")  # never round money silently
+    return d.quantize(Decimal("0.01"))
 
 
 def _row(spec: BankSpec, cells: list[str]) -> Transaction:
@@ -41,6 +46,8 @@ def _row(spec: BankSpec, cells: list[str]) -> Transaction:
             credit = _money(m.group(1))
     else:
         debit, credit = _money(cells[spec.debit_col]), _money(cells[spec.credit_col])
+        if debit == credit == 0:
+            raise ValueError("row has no amount")
     return Transaction(
         date=datetime.strptime(cells[spec.date_col].strip(), spec.date_fmt).date(),
         description=" ".join((cells[spec.desc_col] or "").split()),
@@ -70,11 +77,13 @@ def build(spec: BankSpec):
         return out
 
     def detect_csv(data: bytes) -> bool:
-        return data.decode("utf-8-sig", "replace").splitlines()[:1] == [",".join(spec.header)]
+        first = data.decode("utf-8-sig", "replace").splitlines()[:1]
+        norm = lambda cols: [c.strip().lower() for c in cols]  # tolerate spacing and case in the header
+        return bool(first) and norm(next(csv.reader(first))) == norm(spec.header)
 
     def parse_csv(data: bytes) -> list[Transaction]:
         rows = csv.reader(io.StringIO(data.decode("utf-8-sig")))
         next(rows)
-        return [_row(spec, r) for r in rows if r]
+        return [_row(spec, r) for r in rows if any(c.strip() for c in r)]  # blank lines are skipped; a short row fails loudly in _row
 
     return detect_pdf, parse_pdf, detect_csv, parse_csv

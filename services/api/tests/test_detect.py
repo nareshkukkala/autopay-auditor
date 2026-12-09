@@ -141,6 +141,11 @@ def test_duplicate_names_both_dates_and_does_not_double_flag_price():  # E03-REQ
     assert f["type"] == "duplicate" and "2026-08-12" in f["detail"] and "2026-08-14" in f["detail"]
 
 
+def test_a_long_gap_after_only_two_or_three_debits_still_flags():  # was deferred: the median gap read it as quarterly
+    item = stream(("2026-01-02", "99.00"), ("2026-02-02", "99.00"), ("2026-06-02", "99.00"))
+    assert types(item) == ["possibly_unused"]
+
+
 def test_gap_of_three_cycles_is_possibly_unused_but_one_skipped_cycle_is_not():  # E03-REQ-12
     gap = stream(("2026-01-02", "1499.00"), ("2026-02-02", "1499.00"), ("2026-06-02", "1499.00"), ("2026-07-02", "1499.00"))
     assert types(gap) == ["possibly_unused"] and "2026-02-02" in gap.flags[0]["detail"] and "2026-06-02" in gap.flags[0]["detail"]

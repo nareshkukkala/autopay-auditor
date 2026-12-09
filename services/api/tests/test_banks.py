@@ -89,3 +89,11 @@ def test_union_amount_suffix_variants():
     for amount, side in [("1,000.00 Dr", "debit"), ("1,000.00Cr", "credit"), ("1,000.00 DR.", "debit")]:
         t = _row(SPEC, ["01-01-2026", "id", "x", amount, "5.00"])
         assert str(getattr(t, side)) == "1000.00"
+
+
+def test_parsers_refuse_to_round_or_guess():  # deferred hardening
+    from autopay.ingest.banks import _table
+    import pytest
+    with pytest.raises(ValueError):
+        _table._money("10.005")
+    assert _table._money("1,250.50") == _table._money("1250.5")

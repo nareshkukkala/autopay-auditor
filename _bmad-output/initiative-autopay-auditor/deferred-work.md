@@ -78,3 +78,10 @@
 - source_plan: none
   summary: Resolved 2026-12-09: the parsed and enrich log lines no longer carry the Session id, and a filter replaces any session id in the server's request log with <session>. Not covered: a reverse proxy or host in front of the API keeps its own access log with full URLs; configure it to drop or mask /sessions/<id> paths.
   evidence: Final review finding.
+
+- source_plan: none
+  summary: Resolved 2026-12-09: possibly_unused now fires after as few as three debits (the cycle is the typical short gap, not the median); parsers refuse amounts with more than 2 decimals, rows with no amount, tolerate CSV header spacing and case, and skip blank lines. Golden set still 100%. Left: locale-independent month names (Python defaults to English month names unless the locale is set, so untested risk is low), and everything below.
+  evidence: Both gaps were fixed against synthetic data only; real statements may still need more.
+- source_plan: none
+  summary: Cannot be fixed in code. Real anonymised statements (OQ-1) for parser and flag tuning and for CSV holder names; ANTHROPIC_API_KEY plus two raters for OKR-5 and OKR-7; guidance.json review and bank grievance URLs; a product call on the PDF's Possibly label after a Yes answer and on a per-bank reminder switch; a host with a persistent volume.
+  evidence: Needs a person or data this repository does not have.
