@@ -2,26 +2,55 @@
 import logging
 import os
 import threading
+from datetime import date
 from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
+from pydantic import BaseModel, StrictBool
 from starlette.exceptions import HTTPException
 from starlette.formparsers import MultiPartParser
 
 from autopay.api import consent
 from autopay.api.sessions import MAX_FILES, SessionStore
-from autopay.detect import detect, totals
+from autopay.detect import charged_after, detect, totals
 from autopay.enrich import AnthropicClient, ClaudeCliClient, Client, enrich
 from autopay.ingest import UnreadableStatement, UnsupportedFormat, holder_name, parse
-from autopay.models import Transaction
+from autopay.models import ActionName, Transaction
 
 MAX_BYTES = 10 * 1024 * 1024
 log = logging.getLogger("autopay")
 # Starlette spools uploads above 1 MB to a temp file; keep every allowed file in memory (E02-REQ-13).
 MultiPartParser.spool_max_size = MAX_BYTES + 1
+
+
+# Web-side events and the fields each may carry. Values are short enum-like words, never text from a statement (E04-REQ-11).
+CHANNELS = {"upi_autopay", "card_si", "nach_ecs", "other"}
+BANKS = {"hdfc", "sbi", "icici", "axis", "union"}
+# Every field has a fixed value set, so no statement text can reach the log (E04-REQ-11). shortcut: app names mirror guidance.json; add new apps here.
+EVENTS = {
+    "report_viewed": {}, "cancellation_confirmed": {}, "cancellation_failed": {},
+    "cancel_guide_opened": {"channel": CHANNELS},
+    "step_feedback": {"channel": CHANNELS, "app": {"Google Pay", "PhonePe", "Paytm", "Another app", "none"}, "step": set(range(1, 7)),
+                      "option": {"app_differs", "option_missing", "step_wrong", "something_else"}},
+    "dispute_copied": {"bank": BANKS}, "grievance_opened": {"bank": BANKS},
+    "is_this_yours": {"answer": {"yes", "no", "not_sure"}},
+    "anything_missing": {"chip": {"other_account", "yearly", "not_in_months", "nothing_missing"}},
+}
+
+
+class ActionBody(BaseModel):
+    action: ActionName | None  # null clears the choice
+
+
+class UnusedBody(BaseModel):
+    unused: StrictBool  # no "yes" or 1
+
+
+class CancelledBody(BaseModel):
+    date: str | None  # ISO YYYY-MM-DD only, parsed in the route; null clears the date
 
 
 class ApiError(Exception):
@@ -115,17 +144,77 @@ def create_app(store: SessionStore | None = None, consent_log: Path | None = Non
         with enrich_lock:
             return _recurring(s)
 
-    def _recurring(s):
+    def _recurring(s, ask=True):
+        """ask=False builds the payload from cache and fallbacks and never calls Claude, so a user-input post spends no request budget."""
         found = detect(s.transactions)
         keys = [(i.merchant, i.channel) for i in found]
         todo = [(k, i) for k, i in zip(keys, found) if k not in s.enriched]
         fresh = {}
         if todo:  # AD-5: detect -> mask -> enrich -> report; enrich masks inside and shares the Session's request budget
-            fresh = {k: e for (k, _), e in zip(todo, enrich([i for _, i in todo], claude, tuple(s.holders), s.claude_budget))}
-            s.enriched.update({k: e for k, e in fresh.items() if e.enriched})  # a failed request is retried next fetch while budget remains
+            fresh = {k: e for (k, _), e in zip(todo, enrich([i for _, i in todo], claude if ask else None, tuple(s.holders), s.claude_budget))}
+            s.enriched.update({k: e for k, e in fresh.items() if e.enriched})  # fallbacks are never cached  # a failed request is retried next fetch while budget remains
             log.info("enrich session=%s claude_requests_left=%d", s.id, s.claude_budget[0])  # counts only
-        items = [s.enriched.get(k) or fresh[k] for k in keys]
+        items = [_with_user_input(s, s.enriched.get(k) or fresh[k]) for k in keys]
         return {"items": [i.model_dump(mode="json") for i in items], **totals(items)}
+
+    def _with_user_input(s, item):
+        """Overlay the user's action, unused mark and cancellation date; the cached item stays untouched (E04-REQ-08, 09)."""
+        flags = list(item.flags)
+        if item.id in s.unused and not any(f["type"] == "possibly_unused" for f in flags):
+            flags.append({"type": "possibly_unused", "detail": "you marked this as not used"})
+        if (d := s.cancelled.get(item.id)):
+            flags += charged_after(item, d)
+        return item.model_copy(update={"flags": flags, "action": s.actions.get(item.id)})
+
+    def _known_item(session_id: str, item_id: str):
+        s = store.get(session_id)
+        if s is None:
+            raise ApiError(404, "session_not_found", "No such session.")
+        if item_id not in {i.id for i in detect(s.transactions)}:
+            raise ApiError(404, "item_not_found", "No such item in this session.")
+        return s
+
+    @app.post("/sessions/{session_id}/items/{item_id}/action")
+    def set_action(session_id: str, item_id: str, body: ActionBody):
+        s = _known_item(session_id, item_id)
+        before = _recurring(s, ask=False)["savings_yearly"]
+        s.actions.pop(item_id, None) if body.action is None else s.actions.__setitem__(item_id, body.action)
+        out = _recurring(s, ask=False)
+        log.info("event=action_set action=%s", body.action or "cleared")
+        if out["savings_yearly"] != before:  # only when the bar changes; the API's own aggregate, never a per-debit amount (OKR-8)
+            log.info("event=action_value_marked savings_yearly=%s", out["savings_yearly"])
+        return out
+
+    @app.post("/sessions/{session_id}/items/{item_id}/unused")
+    def set_unused(session_id: str, item_id: str, body: UnusedBody):
+        s = _known_item(session_id, item_id)
+        (s.unused.add if body.unused else s.unused.discard)(item_id)
+        out = _recurring(s, ask=False)
+        log.info("event=unused_marked unused=%s", str(body.unused).lower())
+        return out
+
+    @app.post("/sessions/{session_id}/items/{item_id}/cancelled")
+    def set_cancelled(session_id: str, item_id: str, body: CancelledBody):
+        s = _known_item(session_id, item_id)
+        try:
+            when = None if body.date is None else date.fromisoformat(body.date)
+        except ValueError:
+            raise ApiError(422, "invalid_request", "Date must be YYYY-MM-DD.")
+        s.cancelled.pop(item_id, None) if when is None else s.cancelled.__setitem__(item_id, when)
+        out = _recurring(s, ask=False)
+        log.info("event=cancellation_date_given given=%s", str(when is not None).lower())
+        return out
+
+    @app.post("/events", status_code=204)
+    def event(body: dict):
+        """Count-only web events (E04-REQ-11). Unknown names, fields or free text are refused, never logged."""
+        name = body.get("event")
+        fields = {k: v for k, v in body.items() if k != "event"}
+        allowed = EVENTS.get(name) if isinstance(name, str) else None
+        if allowed is None or set(fields) - set(allowed) or any(not isinstance(v, (str, int)) or isinstance(v, bool) or v not in allowed[k] for k, v in fields.items()):
+            raise ApiError(422, "invalid_event", "Event not accepted.")
+        log.info("event=%s %s", name, " ".join(f"{k}={str(v).replace(' ', '_')}" for k, v in sorted(fields.items())).strip())
+        return Response(status_code=204)
 
     return app
 

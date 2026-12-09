@@ -3,6 +3,7 @@ import time
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import date
 
 from autopay.models import Transaction
 
@@ -18,6 +19,9 @@ class Session:
     transactions: list[Transaction] = field(default_factory=list)
     holders: set[str] = field(default_factory=set)  # account holder names from PDF headers, for the masker
     claude_budget: list[int] = field(default_factory=lambda: [MAX_CLAUDE_CALLS])  # requests left (spine spend breaker)
+    actions: dict[str, str] = field(default_factory=dict)  # item id -> keep | cancel | dispute (INV-8: dies with the Session)
+    unused: set[str] = field(default_factory=set)  # item ids the user marked unused
+    cancelled: dict[str, date] = field(default_factory=dict)  # item id -> date the user says they cancelled
     enriched: dict = field(default_factory=dict)  # (merchant, channel) -> item; cleared when transactions change
 
 

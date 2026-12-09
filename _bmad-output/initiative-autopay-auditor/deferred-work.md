@@ -27,3 +27,7 @@
 - source_plan: `_bmad-output/initiative-autopay-auditor/tickets/epic-recurring-detection/tickets/story-masked-narrations-get-claude-names-categories-and-explanatio-plan.md`
   summary: The Claude path has never run against the real API; OKR-5 and OKR-7 are unmeasured.
   evidence: the three `llm` tests skip without `ANTHROPIC_API_KEY`; the naming score is a first-word proxy, and OKR-7 needs two reviewers to rate `eval/out/explanations.md`. A person supplies the key and the raters.
+
+- source_plan: story-the-api-stores-an-action-per-item-and-returns-savings-with-u-plan.md
+  summary: The count-only event lines carry no report key, so OKR-8 (median yearly rupees per report) and OKR-10 (share of reports with a Cancel or Dispute) cannot be derived from them alone.
+  evidence: Review of story 4.1; the log forbids a session id. Needs a rule such as the last `action_value_marked` per report, or a report-end line, before launch measurement. `/events` also has no rate limit.

@@ -1,6 +1,6 @@
 from datetime import date
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, PlainSerializer
 
@@ -21,8 +21,12 @@ class Amount(BaseModel):
     amount: Money
 
 
+ActionName = Literal["keep", "cancel", "dispute"]  # spine Action enum
+
+
 class RecurringItem(BaseModel):
     """One recurring item in the source PRD output schema. Fields owned by later stories stay null."""
+    id: str = ""  # stable hash of normalised extracted merchant + channel (spine ID convention); set by detect, kept through enrich
     merchant: str
     raw_narration: str
     category: str | None = None
@@ -35,4 +39,5 @@ class RecurringItem(BaseModel):
     merchant_confidence: str | None = None
     explanation: str | None = None
     is_this_yours: bool = False
+    action: ActionName | None = None  # the user's choice, from the Session; never cached with the item
     enriched: bool = Field(default=False, exclude=True)  # True when Claude answered; fallbacks are not cached

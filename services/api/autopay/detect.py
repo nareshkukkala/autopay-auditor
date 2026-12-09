@@ -1,4 +1,5 @@
 """Recurring detection: pure code, no Claude (INV-3). Mandate debits group by merchant (E03-REQ-01..08)."""
+import hashlib
 import re
 from collections import defaultdict
 from datetime import date
@@ -79,12 +80,27 @@ def flags_for(freq: str, rows: list[tuple[date, str, Decimal]]) -> list[dict]:
     return flags
 
 
+def item_id(merchant: str, channel: str) -> str:
+    """Stable item id: hash of the extracted merchant (never Claude's name) and channel, the same pair detect() groups by (E04-REQ-17)."""
+    key = f"{merchant.strip()}|{channel}"  # exactly detect()'s grouping key, so two items never share an id
+    return hashlib.sha256(key.encode()).hexdigest()[:12]
+
+
+def charged_after(item: RecurringItem, cancelled: date) -> list[dict]:
+    """Debits parsed after the date the user says they cancelled (E04-REQ-09). Code writes the dates and amounts (INV-3)."""
+    later = [a for a in item.amounts if a.date > cancelled]
+    if not later:
+        return []
+    listed = ", ".join(f"{a.date} for {a.amount:.2f}" for a in later)
+    return [{"type": "charged_after_cancel", "detail": f"{len(later)} debit(s) after {cancelled}: {listed}"}]
+
+
 def _item(merchant: str, channel: str, rows: list[tuple[date, str, Decimal]]) -> RecurringItem:
     rows.sort(key=lambda r: r[0])
     freq = frequency([r[0] for r in rows])
     yearly = _money(rows[-1][2] * PER_YEAR[freq])  # latest amount times debits per year
     return RecurringItem(
-        merchant=merchant, raw_narration=rows[0][1], channel=channel, frequency=freq,
+        id=item_id(merchant, channel), merchant=merchant, raw_narration=rows[0][1], channel=channel, frequency=freq,
         amounts=[Amount(date=d, amount=a) for d, _, a in rows],
         yearly_cost=yearly, monthly_cost=_money(yearly / 12), flags=flags_for(freq, rows),
     )
@@ -110,7 +126,9 @@ def detect(transactions: list[Transaction]) -> list[RecurringItem]:
 
 
 def totals(items: list[RecurringItem]) -> dict:
+    marked = [i for i in items if i.action in ("cancel", "dispute")]  # E04-REQ-13: the API owns the savings number (AD-11)
     return {
+        "savings_yearly": f"{sum((i.yearly_cost for i in marked), Decimal(0)):.2f}",
         "total_monthly_cost": f"{sum((i.monthly_cost for i in items), Decimal(0)):.2f}",
         "total_yearly_cost": f"{sum((i.yearly_cost for i in items), Decimal(0)):.2f}",
     }

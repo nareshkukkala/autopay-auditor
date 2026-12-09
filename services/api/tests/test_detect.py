@@ -26,7 +26,7 @@ def test_monthly_item_with_price_increase_costs():  # E03-REQ-01, 07
     items = detect(hdfc_stream(("2026-09-05", "199.00"), ("2026-10-05", "199.00"), ("2026-11-05", "249.00")))
     assert len(items) == 1 and items[0].frequency == "monthly" and items[0].channel == "upi_autopay"
     assert (items[0].yearly_cost, items[0].monthly_cost) == (Decimal("2988.00"), Decimal("249.00"))
-    assert totals(items) == {"total_monthly_cost": "249.00", "total_yearly_cost": "2988.00"}
+    assert totals(items) == {"savings_yearly": "0.00", "total_monthly_cost": "249.00", "total_yearly_cost": "2988.00"}
 
 
 @pytest.mark.parametrize("gap,freq", [(7, "weekly"), (30, "monthly"), (91, "quarterly"), (365, "yearly")])
@@ -110,7 +110,7 @@ def test_every_bank_matches_labels_exactly(bank):  # E03-REQ-01..06, one-off abs
 
 def test_empty_session_has_no_items_and_zero_totals(client):  # E03-REQ-08
     sid = client.post("/sessions").json()["session_id"]
-    assert client.get(f"/sessions/{sid}/recurring").json() == {"items": [], "total_monthly_cost": "0.00", "total_yearly_cost": "0.00"}
+    assert client.get(f"/sessions/{sid}/recurring").json() == {"items": [], "savings_yearly": "0.00", "total_monthly_cost": "0.00", "total_yearly_cost": "0.00"}
 
 
 def stream(*rows):
