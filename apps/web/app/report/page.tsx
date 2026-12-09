@@ -11,6 +11,7 @@ import { ActionControl } from "@/components/ActionControl";
 import { AnythingMissing } from "@/components/AnythingMissing";
 import { FlagChips } from "@/components/Chips";
 import { Ended } from "@/components/Ended";
+import { FollowUp } from "@/components/FollowUp";
 import { IsThisYours } from "@/components/IsThisYours";
 import { useReport, useSession } from "../session";
 
@@ -89,6 +90,7 @@ export default function ReportPage() {
     <main className="report">
       {!online && <div className="note error" role="alert">You are offline. Your choices will not save.</div>}
       <h1>Your recurring payments</h1>
+      <FollowUp />
       {report.items.length === 0 ? (
         <>
           <h2>We found no recurring payments.</h2>

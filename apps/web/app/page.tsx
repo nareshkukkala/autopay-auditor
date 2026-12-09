@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { FollowUp } from "@/components/FollowUp";
 import { ApiError, createSession, deleteSession, getTransactionCount, uploadStatement } from "@/lib/api";
 import { useSession } from "./session";
 import { decrypt, isEncrypted, WrongPassword } from "@/lib/unlock";
@@ -151,6 +152,7 @@ export default function Page() {
   return (
     <main>
       <h1>AutoPay Auditor</h1>
+      <FollowUp />
       {!sessionId ? (
         <section aria-label="Consent">
           <h2>Before you upload</h2>

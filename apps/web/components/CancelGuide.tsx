@@ -5,6 +5,7 @@ import { postEvent, sendEvent, setAction, setCancelled, type Item } from "@/lib/
 import { guidance } from "@/lib/guidance";
 import { FLAG } from "@/lib/format";
 import { useOnline } from "@/lib/useOnline";
+import { find, patch, put, remindersOn, remove, setRemindersOn, storageOk, today as todayIso } from "@/lib/reminders";
 import { useSession } from "@/app/session";
 
 const OPTIONS = [
@@ -14,10 +15,7 @@ const OPTIONS = [
   ["something_else", "Something else"],
 ] as const;
 
-const today = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
+const today = todayIso;
 
 export function CancelGuide({ item, display }: { item: Item; display: string }) {
   const { sessionId, setReport, endIfGone } = useSession();
@@ -27,6 +25,8 @@ export function CancelGuide({ item, display }: { item: Item; display: string }) 
   const [app, setApp] = useState("");
   const [sheet, setSheet] = useState<number | null>(null);
   const [date, setDate] = useState("");
+  const [remind, setRemind] = useState(false);
+  const [blocked, setBlocked] = useState(false);
   const [checked, setChecked] = useState("");
   const [dateError, setDateError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -35,6 +35,20 @@ export function CancelGuide({ item, display }: { item: Item; display: string }) 
   const earliest = item.amounts.map((a) => a.date).sort()[0];
 
   useEffect(() => { sendEvent("cancel_guide_opened", { channel }); }, [channel]);
+  useEffect(() => {
+    setBlocked(!storageOk());
+    setRemind(remindersOn() && !!find(item.id));
+    const r = find(item.id);
+    if (r) setDate(r.cancelled ?? (r.marked < today() ? r.marked : "")); // only an older record prefills; a record made today has no date yet
+  }, [item.id]);
+
+  function toggle(on: boolean) {
+    setRemindersOn(on);
+    setRemind(on);
+    if (on && find(item.id)) return; // keep the original marked date and any snooze
+    if (on) put({ key: item.id, merchant: display.replace(/^Possibly /, ""), channel: item.channel, marked: today(), ...(checked ? { cancelled: checked } : {}) });
+    else remove(item.id);
+  }
 
   async function check() {
     setDateError("");
@@ -44,6 +58,7 @@ export function CancelGuide({ item, display }: { item: Item; display: string }) 
     try {
       setReport(await setCancelled(sessionId, item.id, date));
       setChecked(date);
+      if (find(item.id)) patch(item.id, { cancelled: date, snoozed: undefined });
     } catch (e) {
       if (!endIfGone(e)) setDateError("Could not check. Try again.");
     }
@@ -86,6 +101,11 @@ export function CancelGuide({ item, display }: { item: Item; display: string }) 
       </ol>
       {ch.tell_merchant && <p>{ch.tell_merchant}</p>}
       <p className="meta">{guidance.after_cancel}</p>
+
+      <label className="check">
+        <input type="checkbox" checked={remind} disabled={blocked} onChange={(e) => toggle(e.target.checked)} /> Remind me in 7 days
+      </label>
+      {blocked && <p className="meta">Your browser blocks reminders. Set a calendar reminder for 7 days.</p>}
 
       <h3>Already cancelled? Tell us the date.</h3>
       <label className="check">

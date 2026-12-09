@@ -1,7 +1,7 @@
 {
   "_note": "First draft by Sofia (2026-12-09). Every step, paragraph and link needs the owner's accuracy review before launch (E04 open question OQ-4). Set reviewed to true per entry once checked. A null grievance link makes the web app show 'Find your bank's grievance page'.",
   "reviewed": false,
-  "after_cancel": "After you cancel: keep an eye on your next statement.",
+  "after_cancel": "After you cancel: keep an eye on your next statement. We can remind you in 7 days.",
   "cancel": {
     "upi_autopay": {
       "where": "This payment runs through a UPI app. You stop it inside that app.",
