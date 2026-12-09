@@ -22,6 +22,7 @@ export function ActionControl({ item, display }: { item: Item; display: string }
     if (!sessionId || pending) return;
     setError("");
     setPending(a);
+    document.body.dataset.saving = "1"; // dims the savings bar until the API replies
     try {
       const next = item.action === a ? null : a;
       setReport(await setAction(sessionId, item.id, next));
@@ -31,6 +32,7 @@ export function ActionControl({ item, display }: { item: Item; display: string }
     } catch (e) {
       if (!endIfGone(e)) setError("Could not save. Try again.");
     } finally {
+      delete document.body.dataset.saving;
       setPending(null);
     }
   }

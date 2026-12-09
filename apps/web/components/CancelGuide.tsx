@@ -113,15 +113,17 @@ export function CancelGuide({ item, display }: { item: Item; display: string }) 
         <input type="date" value={date} min={earliest} max={today()} onChange={(e) => setDate(e.target.value)} />
       </label>
       <button type="button" onClick={check} disabled={!online}>Check for later debits</button>
-      {dateError && <p className="error" role="alert">{dateError}</p>}
+      <p className="error" role="alert">{dateError}</p>
+      <div role="status">
       {checked && later && (
-        <div className="note error" role="status">
+        <div className="note error">
           <span className="chip danger"><span aria-hidden="true">⚠</span> {FLAG.charged_after_cancel.label}</span>
           <p>{later.detail}</p>
           <button type="button" onClick={dispute} disabled={!online || busy}>Dispute these debits</button>
         </div>
       )}
-      {checked && !later && <p className="meta" role="status">No debits after {checked} in your statements. Check again after the next billing date.</p>}
+      {checked && !later && <p className="meta">No debits after {checked} in your statements. Check again after the next billing date.</p>}
+      </div>
       {sheet !== null && <FeedbackSheet channel={channel} app={app} step={sheet} onClose={() => setSheet(null)} />}
     </section>
   );
@@ -151,11 +153,14 @@ function FeedbackSheet({ channel, app, step, onClose }: { channel: string; app: 
   return (
     <dialog ref={ref} className="sheet" aria-labelledby="fb-h" onClose={onClose}>
       <h2 id="fb-h">What went wrong with step {step}?</h2>
-      {OPTIONS.map(([code, label]) => (
-        <label key={code} className="row2"><input type="radio" name="fb" value={code} checked={option === code} onChange={() => setOption(code)} /> {label}</label>
-      ))}
-      {state === "sent" && <p role="status">Thanks. We use this to fix the steps.</p>}
-      {state === "error" && <p className="error" role="alert">Could not send. Try again.</p>}
+      <fieldset className="opts">
+        <legend className="sr">What went wrong?</legend>
+        {OPTIONS.map(([code, label]) => (
+          <label key={code} className="row2"><input type="radio" name="fb" value={code} checked={option === code} onChange={() => setOption(code)} /> {label}</label>
+        ))}
+      </fieldset>
+      <p role="status">{state === "sent" ? "Thanks. We use this to fix the steps." : ""}</p>
+      <p className="error" role="alert">{state === "error" ? "Could not send. Try again." : ""}</p>
       <div className="act two">
         <button type="button" disabled={!option || state === "sent"} onClick={send}>Send</button>
         <button type="button" className="alt" onClick={onClose}>Close</button>

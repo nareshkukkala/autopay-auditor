@@ -62,3 +62,7 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.4); }
 .row2 { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; }
 .row2 input { width: 22px; height: 22px; }
 input[type="date"] { min-height: 44px; font: inherit; }
+
+body[data-saving] .sav { opacity: 0.6; }
+dialog.sheet { margin: auto 0 0; max-width: 100%; width: 100%; border-radius: 16px 16px 0 0; } /* bottom sheet */
+fieldset.opts { border: 0; padding: 0; margin: 0 0 0.5rem; }

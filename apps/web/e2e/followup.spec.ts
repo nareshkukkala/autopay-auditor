@@ -6,7 +6,7 @@ const DAY = 86_400_000;
 const T0 = Date.now();
 const at = (days: number) => new Date(T0 + days * DAY);
 
-type Item = { id: string; merchant: string; channel: string };
+type Item = { id: string; merchant: string; channel: string; amounts: { date: string }[] };
 
 async function report(page: Page): Promise<Item[]> {
   const body = page.waitForResponse((r) => r.url().endsWith("/recurring") && r.ok());
@@ -81,6 +81,9 @@ test("No keeps the record, logs it and the next report prefills the cancellation
   await page.locator(`#card-${item.id}`).getByRole("radio", { name: "Cancel" }).click();
   await page.locator(`#card-${item.id}`).getByRole("link", { name: "See details" }).click();
   await expect(page.getByLabel(/Date you cancelled/)).toHaveValue(marked);
+  await page.getByLabel(/Date you cancelled/).fill(item.amounts.map((a) => a.date).sort()[0]); // Flow 5 to the end: debits after it show Charged after you cancelled
+  await page.getByRole("button", { name: "Check for later debits" }).click();
+  await expect(page.getByText("Charged after you cancelled").first()).toBeVisible();
 
   await page.clock.setFixedTime(at(12)); // the No answer snoozed it for 3 days, so it is due again
   await page.goto("/");

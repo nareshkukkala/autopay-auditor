@@ -70,3 +70,7 @@
 - source_plan: none
   summary: Resolved 2026-12-09 (web): the upload page refuses files over 10 MB and a 13th file before sending; Clear all reminders asks first; the report keeps its filter when you return from Item detail; e2e ports are set by E2E_API_PORT and E2E_WEB_PORT. The 375 px viewport is already the default for every Playwright test. Still open: scroll position on return, persistent live regions and fieldset for feedback options, the bottom-sheet design, qpdf wasm release, dimming the savings bar while saving, draft rewrite on late flags, and the Charged-after-cancel e2e walk. No test covers the kept filter.
   evidence: Web polish pass.
+
+- source_plan: none
+  summary: Resolved 2026-12-09 (web, second pass): scroll returns to the card you left; the savings bar dims while a choice saves; error and status messages are persistent live regions; feedback options sit in a fieldset; the feedback sheet is a bottom sheet; an edited dispute draft offers a rewrite when a late flag arrives; unlock frees the statement files after each use; Flow 5 is tested through to Charged after you cancelled. Not verified by test: the dimming, the bottom-sheet look, the stale-draft offer, memory release. The wasm module is dropped for collection, not proven freed.
+  evidence: Web polish pass 2.

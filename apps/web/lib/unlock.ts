@@ -13,11 +13,16 @@ export async function decrypt(bytes: Uint8Array, password: string): Promise<Uint
   // the typings omit writeFile, which the Emscripten FS provides
   const fs = qpdf.FS as unknown as { writeFile(p: string, d: Uint8Array): void; readFile(p: string): Uint8Array };
   fs.writeFile("/input.pdf", bytes);
-  const code = qpdf.callMain([`--password=${password}`, "--decrypt", "/input.pdf", "/output.pdf"]);
-  if (code !== 0 && code !== 3) throw new WrongPassword(); // 3 = finished with warnings
+  const unlink = (qpdf.FS as unknown as { unlink(p: string): void }).unlink;
   try {
-    return fs.readFile("/output.pdf");
-  } catch {
-    throw new WrongPassword();
+    const code = qpdf.callMain([`--password=${password}`, "--decrypt", "/input.pdf", "/output.pdf"]);
+    if (code !== 0 && code !== 3) throw new WrongPassword(); // 3 = finished with warnings
+    try {
+      return fs.readFile("/output.pdf");
+    } catch {
+      throw new WrongPassword();
+    }
+  } finally {
+    for (const p of ["/input.pdf", "/output.pdf"]) { try { unlink(p); } catch {} } // free the statement bytes; nothing else references the module, so it can be collected
   }
 }

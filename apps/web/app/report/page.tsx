@@ -45,7 +45,9 @@ export default function ReportPage() {
   }, [reveal, filter]);
   useEffect(() => {
     if (report && lastOpened) {
-      document.getElementById(`card-${lastOpened}`)?.focus(); // Back returns focus to the card just left
+      const el = document.getElementById(`card-${lastOpened}`); // Back returns to the card just left
+      el?.scrollIntoView({ block: "center" });
+      el?.focus({ preventScroll: true });
       setLastOpened(null);
     }
   }, [report, lastOpened, setLastOpened]);
@@ -140,13 +142,13 @@ export default function ReportPage() {
         <h2>Savings summary</h2>
         <button type="button" onClick={download} disabled={!online || marked.length === 0 || saving}>{saving ? "Preparing…" : "Download savings summary"}</button>
         {marked.length === 0 && <p className="meta">Mark an item Cancel or Dispute to get a summary.</p>}
-        {summaryError && <p className="error" role="alert">{summaryError}</p>}
+        <p className="error" role="alert">{summaryError}</p>
       </div>
       <p className="meta">
         Nothing is saved after this session. Your Keep, Cancel and Dispute choices are lost if you reload this page.{" "}
         <button type="button" className="lnk" onClick={wipe}>Delete my data</button>
       </p>
-      {wipeError && <p className="error" role="alert">{wipeError}</p>}
+      <p className="error" role="alert">{wipeError}</p>
       <p className="sr" role="status" aria-live="polite">{marked.length > 0 ? `You marked ${marked.length} to stop: ${rupees(report.savings_yearly)} a year` : ""}</p>
       {marked.length > 0 && (
         <div className="sav" role="region" aria-label="Savings">

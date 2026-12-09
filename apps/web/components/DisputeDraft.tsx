@@ -13,10 +13,16 @@ export function DisputeDraft({ item, flags }: { item: Item; flags: string[] }) {
   const [edited, setEdited] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
+  const [stale, setStale] = useState(false);
+  const seen = useRef(flags.join(","));
   const area = useRef<HTMLTextAreaElement>(null);
   const name = bank ? g.banks[bank].name : "";
   const key = flags.join(",");
 
+  useEffect(() => {
+    if (edited && seen.current !== key) setStale(true); // a flag arrived after the user edited: offer, never overwrite
+    seen.current = key;
+  }, [key, edited]);
   useEffect(() => {
     if (!edited) setText(draft(item, name, flags));
     else setText((t) => t.replace(/^To: .+? customer support/, `To: ${name || "[your bank]"} customer support`)); // edits stay; only the bank line follows the picker
@@ -61,8 +67,11 @@ export function DisputeDraft({ item, flags }: { item: Item; flags: string[] }) {
         )}
       </div>
       {!bank && <p className="meta">Pick your bank to copy the message.</p>}
-      {copied && <p className="meta" role="status">Copied. Next: paste it into your bank&apos;s complaint form or email.</p>}
-      {copyError && <p className="error" role="alert">The text is selected. Press and hold, then choose Copy.</p>}
+      <p className="meta" role="status">{copied ? "Copied. Next: paste it into your bank's complaint form or email." : ""}</p>
+      <p className="error" role="alert">{copyError ? "The text is selected. Press and hold, then choose Copy." : ""}</p>
+      {stale && (
+        <p className="meta" role="status">New details arrived after you edited. <button type="button" className="lnk" onClick={() => { setEdited(false); setStale(false); }}>Rewrite the draft (your edits will be replaced)</button></p>
+      )}
     </section>
   );
 }
