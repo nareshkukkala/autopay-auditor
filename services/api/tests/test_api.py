@@ -1,0 +1,157 @@
+import json
+import logging
+import os
+import tempfile
+from decimal import Decimal
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from autopay.api.app import MAX_BYTES, create_app
+from autopay.api.sessions import SessionStore
+
+GOLDEN = Path(__file__).resolve().parents[3] / "eval" / "golden" / "hdfc"
+
+
+class Clock:
+    def __init__(self):
+        self.t = 0.0
+
+    def __call__(self):
+        return self.t
+
+
+@pytest.fixture
+def ctx(tmp_path):
+    clock = Clock()
+    store = SessionStore(30, clock)
+    log = tmp_path / "consent.jsonl"
+    return TestClient(create_app(store, log)), clock, log
+
+
+def new_session(client):
+    r = client.post("/sessions")
+    assert r.status_code == 201
+    return r.json()["session_id"]
+
+
+def upload(client, sid, name, data=None, **extra):
+    data = data if data is not None else (GOLDEN / name).read_bytes()
+    return client.post(f"/sessions/{sid}/statements", files={"file": (name, data)}, data=extra)
+
+
+def expected():
+    return [
+        {k: t[k] for k in ("date", "description", "debit", "credit", "balance")}
+        for t in json.loads((GOLDEN / "labels.json").read_text())["transactions"]
+    ]
+
+
+def test_consent_creates_session_and_one_clean_log_line(ctx):  # E02-REQ-01
+    client, _, log = ctx
+    sid = new_session(client)
+    lines = log.read_text().splitlines()
+    assert len(lines) == 1
+    line = json.loads(lines[0])
+    assert set(line) == {"session_id", "purpose", "retention_days", "consent_version", "at"}
+    assert line["session_id"] == sid and len(sid) == 36
+
+
+def test_upload_to_unknown_session_needs_consent(ctx):  # E02-REQ-02
+    r = upload(ctx[0], "00000000-0000-4000-8000-000000000000", "statement.csv")
+    assert r.status_code == 403 and r.json()["error"]["code"] == "consent_required"
+
+
+def test_password_field_refused(ctx):  # E02-REQ-05, INV-2
+    client = ctx[0]
+    sid = new_session(client)
+    r = upload(client, sid, "statement.csv", pdf_password="x")
+    assert r.status_code == 400 and r.json()["error"]["code"] == "password_not_accepted"
+
+
+@pytest.mark.parametrize("name", ["statement.pdf", "statement.csv"])
+def test_hdfc_transactions_equal_labels(ctx, name):  # E02-REQ-06, E02-REQ-07, OKR-1
+    client = ctx[0]
+    sid = new_session(client)
+    r = upload(client, sid, name)
+    assert r.status_code == 200
+    assert r.json()["transactions"] == expected()
+
+
+def test_limits(ctx):  # E02-REQ-09
+    client = ctx[0]
+    sid = new_session(client)
+    r = upload(client, sid, "big.csv", b"x" * (MAX_BYTES + 1))
+    assert r.json()["error"]["code"] == "upload_limit"
+    csv = (GOLDEN / "statement.csv").read_bytes()
+    for _ in range(12):
+        assert upload(client, sid, "statement.csv", csv).status_code == 200
+    r = upload(client, sid, "statement.csv", csv)
+    assert r.status_code == 413 and r.json()["error"]["code"] == "upload_limit"
+
+
+def test_delete_and_idle(ctx):  # E02-REQ-11, E02-REQ-12, INV-8
+    client, clock, _ = ctx
+    sid = new_session(client)
+    assert client.delete(f"/sessions/{sid}").status_code == 204
+    assert client.get(f"/sessions/{sid}").json()["error"]["code"] == "session_not_found"
+    sid = new_session(client)
+    clock.t += 31 * 60
+    assert client.get(f"/sessions/{sid}").status_code == 404
+
+
+def test_idle_timer_resets_on_activity(ctx):  # E02-REQ-12
+    client, clock, _ = ctx
+    sid = new_session(client)
+    clock.t += 20 * 60
+    assert client.get(f"/sessions/{sid}").status_code == 200
+    clock.t += 20 * 60
+    assert client.get(f"/sessions/{sid}").status_code == 200
+
+
+def test_nothing_written_to_disk(ctx, monkeypatch):  # E02-REQ-13
+    client = ctx[0]
+    sid = new_session(client)
+    tmp = Path(tempfile.gettempdir())
+    before = set(os.listdir(tmp))
+    upload(client, sid, "statement.pdf")
+    assert set(os.listdir(tmp)) - before == set()
+
+
+def test_unsupported_format(ctx):  # INV-9 / unsupported_format
+    client = ctx[0]
+    sid = new_session(client)
+    r = upload(client, sid, "x.csv", b"not,a,statement\n1,2,3\n")
+    assert r.status_code == 422 and r.json()["error"]["code"] == "unsupported_format"
+
+
+def test_activation_log_is_count_only(ctx, caplog):  # E02-REQ-15, OKR-9
+    client = ctx[0]
+    sid = new_session(client)
+    with caplog.at_level(logging.INFO, logger="autopay"):
+        upload(client, sid, "statement.csv")
+    msgs = [r.getMessage() for r in caplog.records if r.name == "autopay"]
+    assert msgs == [f"parsed session={sid} transactions={len(expected())}"]
+
+
+def test_damaged_row_fails_loudly(ctx):  # OKR-1: no silently dropped rows
+    client = ctx[0]
+    sid = new_session(client)
+    good = (GOLDEN / "statement.csv").read_bytes().decode().splitlines()
+    bad = "\n".join([good[0], "31/02/26,BROKEN,1,31/02/26,10.00,,5.00"]).encode()
+    r = upload(client, sid, "x.csv", bad)
+    assert r.status_code == 422 and r.json()["error"]["code"] == "unreadable_statement"
+
+
+def test_password_in_query_or_filename_refused(ctx):  # INV-2
+    client = ctx[0]
+    sid = new_session(client)
+    r = client.post(f"/sessions/{sid}/statements?password=x", files={"file": ("a.csv", b"x")})
+    assert r.json()["error"]["code"] == "password_not_accepted"
+    r = client.post(f"/sessions/{sid}/statements", files={"file": ("my-password.pdf", b"x")})
+    assert r.json()["error"]["code"] == "password_not_accepted"
+
+
+def test_errors_use_one_envelope(ctx):
+    assert ctx[0].get("/nope").json()["error"]["code"] == "not_found"
