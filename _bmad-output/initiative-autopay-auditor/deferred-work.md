@@ -59,3 +59,10 @@
 - source_plan: none
   summary: Resolved 2026-12-09 as far as code can: consent is flushed to disk before a Session exists, a failed write returns 503 consent_not_recorded and starts no Session, and services/api/README.md says CONSENT_LOG_PATH must point at a persistent volume on hosts that reset their disk. Still the owner's: pick the host and mount that volume (or move consent to a database).
   evidence: Whole-build review follow-up.
+
+- source_plan: none
+  summary: Resolved 2026-12-09 (API): an upload body over about 11 MB is refused from its Content-Length before it is read; the Session store has a lock and a 60-second background sweep so idle data is deleted without traffic; a 5 MB upload test proves nothing reaches the temp directory (Starlette's 1 MB spool threshold is never hit by the parser path).
+  evidence: Closes the first three ingestion items above.
+- source_plan: none
+  summary: Still open and why. Needs real statements or exports (OQ-1): bank-parser hardening, possibly_unused on short histories, CSV holder names. Needs a person: the Claude API key and two raters for OKR-5 and OKR-7, guidance review, grievance links. Needs a product call: the PDF's Possibly label after a Yes answer (the API does not hold that answer), a per-bank reminder switch, a bottom-sheet design. Pure UI polish from the 4.2 to 4.4 reviews and the web upload items (wasm release, browser-side limit pre-check, 375 px layout test, configurable e2e ports) is untouched; none breaks a requirement.
+  evidence: Not attempted in this pass.

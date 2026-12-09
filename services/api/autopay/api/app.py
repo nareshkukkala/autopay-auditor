@@ -84,6 +84,14 @@ def create_app(store: SessionStore | None = None, consent_log: Path | None = Non
         log.info("event=report_ended marked=%d savings_band=%s", n, savings_band(out["savings_yearly"]))
 
     store.on_end = report_ended
+
+    @app.on_event("startup")
+    def start_sweeper():  # real runs only; tests drive store.sweep() with their own clock
+        def loop():
+            while True:
+                time.sleep(60)
+                store.sweep()
+        threading.Thread(target=loop, daemon=True).start()
     consented: set[str] = set()  # sessions that gave consent in this process; the log is append-only evidence, not read per request
     event_times: deque[float] = deque()  # one shared window: events carry no client identity, so the limit is global (shortcut: per-client limits need an identity we avoid)
     enrich_lock = threading.Lock()  # the route runs in a threadpool; the Claude request budget is shared state
@@ -120,6 +128,8 @@ def create_app(store: SessionStore | None = None, consent_log: Path | None = Non
 
     @app.post("/sessions/{session_id}/statements")
     async def upload(session_id: str, request: Request):
+        if int(request.headers.get("content-length") or 0) > MAX_BYTES + 1_000_000:  # refuse before any body is buffered (one file per request)
+            raise ApiError(413, "upload_limit", "A file may be at most 10 MB.")
         form = await request.form()
         names = [*form.keys(), *request.query_params.keys(), *(getattr(v, "filename", "") or "" for v in form.values())]
         if any("password" in name.lower() for name in names):

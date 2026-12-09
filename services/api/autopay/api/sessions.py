@@ -1,4 +1,5 @@
 """In-memory session store (AD-3). Nothing here touches disk."""
+import threading
 import time
 import uuid
 from collections.abc import Callable
@@ -31,25 +32,34 @@ class SessionStore:
         self._items: dict[str, Session] = {}
         self._idle = idle_minutes * 60
         self.clock = clock
+        self._lock = threading.RLock()  # sync routes run in a threadpool, and a sweep thread shares this dict
         self.on_end: Callable[[Session], None] = lambda s: None  # called once as a Session ends, however it ends
 
     def create(self) -> Session:
         s = Session(id=str(uuid.uuid4()), last_seen=self.clock())
-        self._items[s.id] = s
+        with self._lock:
+            self._items[s.id] = s
         return s
 
     def get(self, session_id: str) -> Session | None:
         """Return the live session and refresh its idle timer; sweep expired ones (E02-REQ-12)."""
-        now = self.clock()
-        for sid in [k for k, v in self._items.items() if now - v.last_seen > self._idle]:
-            self._end(self._items.pop(sid))
-        s = self._items.get(session_id)
-        if s:
-            s.last_seen = now
-        return s
+        with self._lock:
+            self.sweep()
+            s = self._items.get(session_id)
+            if s:
+                s.last_seen = self.clock()
+            return s
+
+    def sweep(self) -> None:
+        """Delete every idle Session now, so data does not wait for the next request (INV-8)."""
+        with self._lock:
+            now = self.clock()
+            for sid in [k for k, v in self._items.items() if now - v.last_seen > self._idle]:
+                self._end(self._items.pop(sid))
 
     def delete(self, session_id: str) -> bool:
-        s = self._items.pop(session_id, None)
+        with self._lock:
+            s = self._items.pop(session_id, None)
         if s is not None:
             self._end(s)
         return s is not None

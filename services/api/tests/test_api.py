@@ -126,6 +126,34 @@ def test_nothing_written_to_disk(ctx, monkeypatch):  # E02-REQ-13
     assert set(os.listdir(tmp)) - before == set()
 
 
+def test_oversized_body_is_refused_before_it_is_read(ctx):  # a 12 MB body never reaches the parser
+    client = ctx[0]
+    sid = new_session(client)
+    r = client.post(f"/sessions/{sid}/statements", content=b"x" * 12_000_000, headers={"content-type": "multipart/form-data; boundary=b"})
+    assert r.status_code == 413 and r.json()["error"]["code"] == "upload_limit"
+
+
+def test_sweep_deletes_idle_sessions_without_a_request():  # INV-8
+    clock = [0.0]
+    store = SessionStore(30, clock=lambda: clock[0])
+    s = store.create()
+    clock[0] = 31 * 60
+    store.sweep()
+    assert store._items == {}
+
+
+def test_a_large_upload_is_never_spooled_to_disk(ctx, monkeypatch):  # E02-REQ-13 with a 5 MB file, past the 1 MB spool threshold
+    import autopay.api.app as appmod
+    client = ctx[0]
+    sid = new_session(client)
+    tmp = Path(tempfile.gettempdir())
+    before = {p for p in tmp.rglob("*")}
+    during = []
+    monkeypatch.setattr(appmod, "parse", lambda data: during.append({p for p in tmp.rglob("*")} - before) or [])
+    assert upload(client, sid, "big.csv", b"x" * 5_000_000).status_code == 200
+    assert during == [set()]
+
+
 def test_unsupported_format(ctx):  # INV-9 / unsupported_format
     client = ctx[0]
     sid = new_session(client)
