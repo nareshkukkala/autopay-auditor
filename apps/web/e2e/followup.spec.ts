@@ -122,6 +122,10 @@ test("more than 3 due items show 3 and a more link; Clear all reminders empties 
   await page.getByRole("button", { name: "1 more" }).click();
   await expect(page.getByRole("heading", { name: /Did cancelling/ })).toHaveCount(4);
   await page.getByRole("button", { name: "Clear all reminders" }).click();
+  await page.getByRole("button", { name: "Keep them" }).click(); // nothing is cleared until confirmed
+  await expect(page.getByRole("button", { name: "Clear all reminders" })).toBeVisible();
+  await page.getByRole("button", { name: "Clear all reminders" }).click();
+  await page.getByRole("button", { name: "Yes, clear" }).click();
   await expect(page.getByText("Reminders cleared.")).toBeVisible();
   expect(await records(page)).toHaveLength(0);
 });

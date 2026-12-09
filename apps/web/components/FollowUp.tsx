@@ -13,6 +13,7 @@ export function FollowUp() {
   const [all, setAll] = useState(false);
   const [done, setDone] = useState<Record<string, Result>>({});
   const [cleared, setCleared] = useState(false);
+  const [confirming, setConfirming] = useState(false);
 
   useEffect(() => { setList(due(load())); }, []);
 
@@ -59,7 +60,12 @@ export function FollowUp() {
       ))}
       {!all && list.length > 3 && <button type="button" className="lnk" onClick={() => setAll(true)}>{list.length - 3} more</button>}
       <p className="meta">Kept on this device only. We never see it.{" "}
-        <button type="button" className="lnk" onClick={() => { clearAll(); setCleared(true); }}>Clear all reminders</button>
+        {confirming ? (
+          <>Clear all reminders? <button type="button" className="lnk" onClick={() => { clearAll(); setCleared(true); }}>Yes, clear</button>{" "}
+            <button type="button" className="lnk" onClick={() => setConfirming(false)}>Keep them</button></>
+        ) : (
+          <button type="button" className="lnk" onClick={() => setConfirming(true)}>Clear all reminders</button>
+        )}
       </p>
     </section>
   );

@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-const API = "http://localhost:8765";
+const API = `http://localhost:${process.env.E2E_API_PORT ?? "8765"}`;
 const CSV = path.resolve(__dirname, "../../../eval/golden/hdfc/statement.csv");
 const digits = (s: string) => s.replace(/[^0-9.]/g, "");
 

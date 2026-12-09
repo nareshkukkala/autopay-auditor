@@ -16,11 +16,13 @@ import { IsThisYours } from "@/components/IsThisYours";
 import { useReport, useSession } from "../session";
 
 const FILTERS = ["All", "Needs a look", "Decided"] as const;
+let kept: { id: string | null; filter: (typeof FILTERS)[number] } = { id: null, filter: "All" };
 
 export default function ReportPage() {
   const { sessionId, setSessionId, answers, lastOpened, setLastOpened, firstView, endIfGone } = useSession();
   const { report, state, retry } = useReport(true);
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
+  const [filter, setFilterNow] = useState<(typeof FILTERS)[number]>(kept.id === sessionId ? kept.filter : "All"); // survives Item detail and back
+  const setFilter = (f: (typeof FILTERS)[number]) => { kept = { id: sessionId, filter: f }; setFilterNow(f); };
   const [leaving, setLeaving] = useState(false);
   const [wipeError, setWipeError] = useState("");
   const [summaryError, setSummaryError] = useState("");

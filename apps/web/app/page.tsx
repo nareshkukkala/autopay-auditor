@@ -92,10 +92,18 @@ export default function Page() {
   async function onFiles(e: React.ChangeEvent<HTMLInputElement>) {
     const files = e.target.files;
     if (!files?.length || !sessionId) return;
-    const added = Array.from(files).map((file) => ({ id: nextId.current++, file }));
+    const all = Array.from(files).map((file) => ({ id: nextId.current++, file }));
     e.target.value = ""; // allow picking the same file again
+    let room = 12 - rows.filter((r) => r.status !== "error").length; // the API holds at most 12 files and 10 MB each; say so before sending
+    const refused = new Map<number, string>();
+    const added = all.filter(({ id, file }) => {
+      if (file.size > 10 * 1024 * 1024) refused.set(id, "over 10 MB");
+      else if (room-- <= 0) refused.set(id, "a session holds at most 12 files");
+      return !refused.has(id);
+    });
     queue.current = added;
-    setRows((rs) => [...rs, ...added.map(({ id, file }): Row => ({ id, name: file.name, status: "parsing" }))]);
+    setRows((rs) => [...rs, ...all.map(({ id, file }): Row => (refused.has(id) ? { id, name: file.name, status: "error", detail: refused.get(id) } : { id, name: file.name, status: "parsing" }))]);
+    if (!added.length) return;
     setBusy(true);
     await next(sessionId, gen.current);
   }

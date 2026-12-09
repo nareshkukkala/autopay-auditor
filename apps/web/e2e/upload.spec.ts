@@ -122,5 +122,13 @@ test("Delete my data removes the API session", async ({ page, request }) => {  /
   await expect(page.getByText("Your data has been deleted.")).toBeVisible();
   await expect(page.getByText(`statement.csv: ${COUNT} transactions`)).toHaveCount(0);
   await expect(page.getByRole("button", { name: "I agree" })).toBeVisible();
-  expect((await request.get(`http://localhost:8765/sessions/${sessionId}`)).status()).toBe(404);
+  expect((await request.get(`http://localhost:${process.env.E2E_API_PORT ?? "8765"}/sessions/${sessionId}`)).status()).toBe(404);
+});
+
+test("a file over 10 MB is refused in the browser without any upload", async ({ page }) => {
+  const uploads = watchUploads(page);
+  await consent(page);
+  await page.setInputFiles("input[type=file]", { name: "big.csv", mimeType: "text/csv", buffer: Buffer.alloc(10 * 1024 * 1024 + 1) });
+  await expect(page.getByText("over 10 MB")).toBeVisible();
+  expect(uploads).toHaveLength(0);
 });

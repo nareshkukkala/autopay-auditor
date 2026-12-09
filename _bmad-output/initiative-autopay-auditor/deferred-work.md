@@ -66,3 +66,7 @@
 - source_plan: none
   summary: Still open and why. Needs real statements or exports (OQ-1): bank-parser hardening, possibly_unused on short histories, CSV holder names. Needs a person: the Claude API key and two raters for OKR-5 and OKR-7, guidance review, grievance links. Needs a product call: the PDF's Possibly label after a Yes answer (the API does not hold that answer), a per-bank reminder switch, a bottom-sheet design. Pure UI polish from the 4.2 to 4.4 reviews and the web upload items (wasm release, browser-side limit pre-check, 375 px layout test, configurable e2e ports) is untouched; none breaks a requirement.
   evidence: Not attempted in this pass.
+
+- source_plan: none
+  summary: Resolved 2026-12-09 (web): the upload page refuses files over 10 MB and a 13th file before sending; Clear all reminders asks first; the report keeps its filter when you return from Item detail; e2e ports are set by E2E_API_PORT and E2E_WEB_PORT. The 375 px viewport is already the default for every Playwright test. Still open: scroll position on return, persistent live regions and fieldset for feedback options, the bottom-sheet design, qpdf wasm release, dimming the savings bar while saving, draft rewrite on late flags, and the Charged-after-cancel e2e walk. No test covers the kept filter.
+  evidence: Web polish pass.
