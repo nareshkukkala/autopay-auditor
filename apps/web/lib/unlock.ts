@@ -9,7 +9,15 @@ export function isEncrypted(bytes: Uint8Array): boolean {
 export class WrongPassword extends Error {}
 
 export async function decrypt(bytes: Uint8Array, password: string): Promise<Uint8Array> {
-  const qpdf = await createModule({ locateFile: () => "/qpdf.wasm", noInitialRun: true } as never);
+  // qpdf binds console.error when its module is created and prints "invalid password" there; a wrong password is an expected answer, so that module gets a quiet copy
+  const realError = console.error;
+  console.error = (...a: unknown[]) => { if (!String(a[0]).startsWith("this.program:")) realError(...a); };
+  let qpdf: Awaited<ReturnType<typeof createModule>>;
+  try {
+    qpdf = await createModule({ locateFile: () => "/qpdf.wasm", noInitialRun: true } as never);
+  } finally {
+    console.error = realError;
+  }
   // the typings omit writeFile, which the Emscripten FS provides
   const fs = qpdf.FS as unknown as { writeFile(p: string, d: Uint8Array): void; readFile(p: string): Uint8Array };
   fs.writeFile("/input.pdf", bytes);

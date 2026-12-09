@@ -75,6 +75,8 @@ test("wrong password shows an error and sends no upload", async ({ page }) => { 
 });
 
 test("wrong password then the right one succeeds and the queue continues", async ({ page }) => {  // E02-REQ-04
+  const errors: string[] = [];
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await consent(page);
   await page.setInputFiles("input[type=file]", [LOCKED, path.join(GOLDEN, "statement.csv")]);
   await page.getByLabel(/Password for/).fill("nope");
@@ -84,6 +86,7 @@ test("wrong password then the right one succeeds and the queue continues", async
   await page.getByRole("button", { name: "Unlock" }).click();
   await expect(page.getByText(`statement-locked.pdf: ${COUNT} transactions`)).toBeVisible();
   await expect(page.getByText(`statement.csv: ${COUNT} transactions`)).toBeVisible();
+  expect(errors.filter((e) => /invalid password/.test(e))).toEqual([]); // a wrong password is not a console error
 });
 
 test("a file can be skipped when its password is unknown", async ({ page }) => {
