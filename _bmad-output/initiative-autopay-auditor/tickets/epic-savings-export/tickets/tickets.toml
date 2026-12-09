@@ -1,0 +1,15 @@
+[[entry]]
+id = 1
+type = "story"
+title = "A user downloads a one-page savings summary that matches the report"
+description = "From the report, the user downloads a one-page PDF of the items marked Cancel or Dispute with each item's cost and the yearly total the API computed. The Session stays open after the download."
+verify = "On the synthetic statement: mark two items Cancel and one Dispute, download the summary, and see a one-page PDF listing those three items whose total equals the savings bar; with nothing marked the button is disabled; ending the Session before download shows the Session ended screen."
+covers = ["E05-REQ-01", "E05-REQ-02", "E05-REQ-03", "E05-REQ-04", "E05-REQ-05", "E05-REQ-06", "E05-REQ-07"]
+okrs = ["OKR-8"]
+invariants = ["INV-3", "INV-8", "INV-12"]
+context = ["_bmad-output/initiative-autopay-auditor/arch-spine-autopay-auditor.md", "services/api/autopay/api/app.py", "services/api/autopay/detect.py", "apps/web/app/report/page.tsx", "apps/web/lib/api.ts"]
+references = ["architecture — _bmad-output/initiative-autopay-auditor/arch-spine-autopay-auditor.md (AD-3, AD-11)", "design — _bmad-output/initiative-autopay-auditor/tickets/epic-report-actions/ux-epic-report-actions/DESIGN.md"]
+after = ["4.4"]
+hitl = false
+risk = "low"
+refine = true

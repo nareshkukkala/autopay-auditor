@@ -99,7 +99,7 @@ Dependencies point one way: `api` calls the pipeline; pipeline modules never imp
 ### AD-3 — In-memory Session with three end triggers
 - **Binds:** E02, E04, E05
 - **Prevents:** statement data outliving the Session (INV-8).
-- **Rule:** The API shall hold Session data only in process memory, keyed by a random UUIDv4. The API shall delete a Session on "Delete my data", after report export, or after 30 minutes idle. Statement bytes shall never touch disk; parsers read from memory buffers.
+- **Rule:** The API shall hold Session data only in process memory, keyed by a random UUIDv4. The API shall delete a Session on "Delete my data", on session end, or after 30 minutes idle. Statement bytes shall never touch disk; parsers read from memory buffers.
 - **Why:** one container instance is enough for MVP load; a second instance requires sticky sessions or a shared store, which is a deferred decision. [ADOPTED]
 
 ### AD-4 — Money as Decimal, dates as ISO dates
