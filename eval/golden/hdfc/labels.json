@@ -1,0 +1,1230 @@
+{
+  "bank": "hdfc",
+  "account_holder": "ASHA VERMANI",
+  "account_number": "XXXXXXXX1588",
+  "password": "ASHA0903",
+  "period": {
+    "from": "2026-01-01",
+    "to": "2026-12-31"
+  },
+  "opening_balance": "75000.00",
+  "transactions": [
+    {
+      "date": "2026-01-01",
+      "description": "NEFT CR-ACME SOFTWORKS PVT LTD-SALARY",
+      "debit": "0.00",
+      "credit": "131500.00",
+      "balance": "206500.00"
+    },
+    {
+      "date": "2026-01-02",
+      "description": "SI-CARD XX1399 IRONPEAK GYM",
+      "debit": "1499.00",
+      "credit": "0.00",
+      "balance": "205001.00"
+    },
+    {
+      "date": "2026-01-03",
+      "description": "SI-CARD XX1399 CLOUDNEST STORAGE",
+      "debit": "75.00",
+      "credit": "0.00",
+      "balance": "204926.00"
+    },
+    {
+      "date": "2026-01-04",
+      "description": "POS XX1399 DAILYNEED STORES",
+      "debit": "3264.93",
+      "credit": "0.00",
+      "balance": "201661.07"
+    },
+    {
+      "date": "2026-01-05",
+      "description": "UPI-AUTOPAY-CINEFLIX STREAM-cineflix@okaxis-189557990659",
+      "debit": "199.00",
+      "credit": "0.00",
+      "balance": "201462.07"
+    },
+    {
+      "date": "2026-01-08",
+      "description": "UPI-NIKHIL DESHVAR-nikhil@oksbi-642824314335-PAYMENT",
+      "debit": "1600.00",
+      "credit": "0.00",
+      "balance": "199862.07"
+    },
+    {
+      "date": "2026-01-10",
+      "description": "ACH D- GRIHA HOME FINANCE EMI-UMRN41363343",
+      "debit": "18450.00",
+      "credit": "0.00",
+      "balance": "181412.07"
+    },
+    {
+      "date": "2026-01-12",
+      "description": "UPI-AUTOPAY-TUNEWAVE MUSIC-tunewave@ybl-241968982104",
+      "debit": "129.00",
+      "credit": "0.00",
+      "balance": "181283.07"
+    },
+    {
+      "date": "2026-01-12",
+      "description": "POS XX1399 DAILYNEED STORES",
+      "debit": "2820.40",
+      "credit": "0.00",
+      "balance": "178462.67"
+    },
+    {
+      "date": "2026-01-18",
+      "description": "UPI-AUTOPAY-CITYGRID POWER-citygrid@hdfcbank-563782760821",
+      "debit": "2441.28",
+      "credit": "0.00",
+      "balance": "176021.39"
+    },
+    {
+      "date": "2026-01-20",
+      "description": "ACH D- SURAKSHA LIFE INSURANCE-UMRN37852223",
+      "debit": "6250.00",
+      "credit": "0.00",
+      "balance": "169771.39"
+    },
+    {
+      "date": "2026-01-21",
+      "description": "POS XX1399 DAILYNEED STORES",
+      "debit": "470.58",
+      "credit": "0.00",
+      "balance": "169300.81"
+    },
+    {
+      "date": "2026-01-23",
+      "description": "POS XX1399 DAILYNEED STORES",
+      "debit": "2098.87",
+      "credit": "0.00",
+      "balance": "167201.94"
+    },
+    {
+      "date": "2026-01-25",
+      "description": "ACH D- XYZPAY 0042-UMRN26686922",
+      "debit": "299.00",
+      "credit": "0.00",
+      "balance": "166902.94"
+    },
+    {
+      "date": "2026-02-01",
+      "description": "NEFT CR-ACME SOFTWORKS PVT LTD-SALARY",
+      "debit": "0.00",
+      "credit": "131500.00",
+      "balance": "298402.94"
+    },
+    {
+      "date": "2026-02-02",
+      "description": "SI-CARD XX1399 IRONPEAK GYM",
+      "debit": "1499.00",
+      "credit": "0.00",
+      "balance": "296903.94"
+    },
+    {
+      "date": "2026-02-02",
+      "description": "POS XX1399 FRESHBASKET MART",
+      "debit": "2726.74",
+      "credit": "0.00",
+      "balance": "294177.20"
+    },
+    {
+      "date": "2026-02-03",
+      "description": "SI-CARD XX1399 CLOUDNEST STORAGE",
+      "debit": "75.00",
+      "credit": "0.00",
+      "balance": "294102.20"
+    },
+    {
+      "date": "2026-02-05",
+      "description": "UPI-AUTOPAY-CINEFLIX STREAM-cineflix@okaxis-604541465908",
+      "debit": "199.00",
+      "credit": "0.00",
+      "balance": "293903.20"
+    },
+    {
+      "date": "2026-02-10",
+      "description": "ACH D- GRIHA HOME FINANCE EMI-UMRN41363343",
+      "debit": "18450.00",
+      "credit": "0.00",
+      "balance": "275453.20"
+    },
+    {
+      "date": "2026-02-12",
+      "description": "UPI-AUTOPAY-TUNEWAVE MUSIC-tunewave@ybl-747540720754",
+      "debit": "129.00",
+      "credit": "0.00",
+      "balance": "275324.20"
+    },
+    {
+      "date": "2026-02-17",
+      "description": "UPI-SAMEER QURESHAN-sameer@oksbi-898233843059-PAYMENT",
+      "debit": "1950.00",
+      "credit": "0.00",
+      "balance": "273374.20"
+    },
+    {
+      "date": "2026-02-18",
+      "description": "UPI-AUTOPAY-CITYGRID POWER-citygrid@hdfcbank-022386969534",
+      "debit": "2658.00",
+      "credit": "0.00",
+      "balance": "270716.20"
+    },
+    {
+      "date": "2026-02-25",
+      "description": "ACH D- XYZPAY 0042-UMRN26686922",
+      "debit": "299.00",
+      "credit": "0.00",
+      "balance": "270417.20"
+    },
+    {
+      "date": "2026-02-26",
+      "description": "POS XX1399 DAILYNEED STORES",
+      "debit": "3064.27",
+      "credit": "0.00",
+      "balance": "267352.93"
+    },
+    {
+      "date": "2026-03-01",
+      "description": "NEFT CR-ACME SOFTWORKS PVT LTD-SALARY",
+      "debit": "0.00",
+      "credit": "131500.00",
+      "balance": "398852.93"
+    },
+    {
+      "date": "2026-03-01",
+      "description": "UPI-PRIYA RAMANATHI-priya@oksbi-832990770913-PAYMENT",
+      "debit": "2800.00",
+      "credit": "0.00",
+      "balance": "396052.93"
+    },
+    {
+      "date": "2026-03-02",
+      "description": "POS XX1399 GREENLEAF GROCERS",
+      "debit": "4120.60",
+      "credit": "0.00",
+      "balance": "391932.33"
+    },
+    {
+      "date": "2026-03-03",
+      "description": "SI-CARD XX1399 CLOUDNEST STORAGE",
+      "debit": "75.00",
+      "credit": "0.00",
+      "balance": "391857.33"
+    },
+    {
+      "date": "2026-03-05",
+      "description": "UPI-AUTOPAY-CINEFLIX STREAM-cineflix@okaxis-594069256663",
+      "debit": "199.00",
+      "credit": "0.00",
+      "balance": "391658.33"
+    },
+    {
+      "date": "2026-03-10",
+      "description": "ACH D- GRIHA HOME FINANCE EMI-UMRN41363343",
+      "debit": "18450.00",
+      "credit": "0.00",
+      "balance": "373208.33"
+    },
+    {
+      "date": "2026-03-12",
+      "description": "UPI-AUTOPAY-TUNEWAVE MUSIC-tunewave@ybl-884791889575",
+      "debit": "129.00",
+      "credit": "0.00",
+      "balance": "373079.33"
+    },
+    {
+      "date": "2026-03-18",
+      "description": "UPI-AUTOPAY-CITYGRID POWER-citygrid@hdfcbank-006371711243",
+      "debit": "2354.48",
+      "credit": "0.00",
+      "balance": "370724.85"
+    },
+    {
+      "date": "2026-03-23",
+      "description": "POS XX1399 GREENLEAF GROCERS",
+      "debit": "2573.51",
+      "credit": "0.00",
+      "balance": "368151.34"
+    },
+    {
+      "date": "2026-03-25",
+      "description": "ACH D- XYZPAY 0042-UMRN26686922",
+      "debit": "299.00",
+      "credit": "0.00",
+      "balance": "367852.34"
+    },
+    {
+      "date": "2026-03-25",
+      "description": "POS XX1399 FRESHBASKET MART",
+      "debit": "1648.43",
+      "credit": "0.00",
+      "balance": "366203.91"
+    },
+    {
+      "date": "2026-03-27",
+      "description": "POS XX1399 FRESHBASKET MART",
+      "debit": "4413.27",
+      "credit": "0.00",
+      "balance": "361790.64"
+    },
+    {
+      "date": "2026-04-01",
+      "description": "NEFT CR-ACME SOFTWORKS PVT LTD-SALARY",
+      "debit": "0.00",
+      "credit": "131500.00",
+      "balance": "493290.64"
+    },
+    {
+      "date": "2026-04-03",
+      "description": "SI-CARD XX1399 CLOUDNEST STORAGE",
+      "debit": "75.00",
+      "credit": "0.00",
+      "balance": "493215.64"
+    },
+    {
+      "date": "2026-04-04",
+      "description": "POS XX1399 GREENLEAF GROCERS",
+      "debit": "732.62",
+      "credit": "0.00",
+      "balance": "492483.02"
+    },
+    {
+      "date": "2026-04-05",
+      "description": "UPI-AUTOPAY-CINEFLIX STREAM-cineflix@okaxis-004876452912",
+      "debit": "199.00",
+      "credit": "0.00",
+      "balance": "492284.02"
+    },
+    {
+      "date": "2026-04-10",
+      "description": "ACH D- GRIHA HOME FINANCE EMI-UMRN41363343",
+      "debit": "18450.00",
+      "credit": "0.00",
+      "balance": "473834.02"
+    },
+    {
+      "date": "2026-04-10",
+      "description": "POS XX1399 DAILYNEED STORES",
+      "debit": "2604.22",
+      "credit": "0.00",
+      "balance": "471229.80"
+    },
+    {
+      "date": "2026-04-12",
+      "description": "UPI-AUTOPAY-TUNEWAVE MUSIC-tunewave@ybl-307336882834",
+      "debit": "129.00",
+      "credit": "0.00",
+      "balance": "471100.80"
+    },
+    {
+      "date": "2026-04-14",
+      "description": "POS XX1399 GREENLEAF GROCERS",
+      "debit": "3123.33",
+      "credit": "0.00",
+      "balance": "467977.47"
+    },
+    {
+      "date": "2026-04-18",
+      "description": "UPI-AUTOPAY-CITYGRID POWER-citygrid@hdfcbank-015431610302",
+      "debit": "2078.94",
+      "credit": "0.00",
+      "balance": "465898.53"
+    },
+    {
+      "date": "2026-04-20",
+      "description": "ACH D- SURAKSHA LIFE INSURANCE-UMRN37852223",
+      "debit": "6250.00",
+      "credit": "0.00",
+      "balance": "459648.53"
+    },
+    {
+      "date": "2026-04-23",
+      "description": "UPI-SAMEER QURESHAN-sameer@oksbi-431736751272-PAYMENT",
+      "debit": "2300.00",
+      "credit": "0.00",
+      "balance": "457348.53"
+    },
+    {
+      "date": "2026-04-25",
+      "description": "ACH D- XYZPAY 0042-UMRN26686922",
+      "debit": "299.00",
+      "credit": "0.00",
+      "balance": "457049.53"
+    },
+    {
+      "date": "2026-05-01",
+      "description": "NEFT CR-ACME SOFTWORKS PVT LTD-SALARY",
+      "debit": "0.00",
+      "credit": "131500.00",
+      "balance": "588549.53"
+    },
+    {
+      "date": "2026-05-03",
+      "description": "SI-CARD XX1399 CLOUDNEST STORAGE",
+      "debit": "75.00",
+      "credit": "0.00",
+      "balance": "588474.53"
+    },
+    {
+      "date": "2026-05-03",
+      "description": "POS XX1399 FRESHBASKET MART",
+      "debit": "560.06",
+      "credit": "0.00",
+      "balance": "587914.47"
+    },
+    {
+      "date": "2026-05-05",
+      "description": "UPI-AUTOPAY-CINEFLIX STREAM-cineflix@okaxis-382653845355",
+      "debit": "199.00",
+      "credit": "0.00",
+      "balance": "587715.47"
+    },
+    {
+      "date": "2026-05-10",
+      "description": "ACH D- GRIHA HOME FINANCE EMI-UMRN41363343",
+      "debit": "18450.00",
+      "credit": "0.00",
+      "balance": "569265.47"
+    },
+    {
+      "date": "2026-05-12",
+      "description": "UPI-AUTOPAY-TUNEWAVE MUSIC-tunewave@ybl-822290044224",
+      "debit": "129.00",
+      "credit": "0.00",
+      "balance": "569136.47"
+    },
+    {
+      "date": "2026-05-18",
+      "description": "UPI-AUTOPAY-CITYGRID POWER-citygrid@hdfcbank-829418341908",
+      "debit": "928.79",
+      "credit": "0.00",
+      "balance": "568207.68"
+    },
+    {
+      "date": "2026-05-19",
+      "description": "POS XX1399 FRESHBASKET MART",
+      "debit": "3223.58",
+      "credit": "0.00",
+      "balance": "564984.10"
+    },
+    {
+      "date": "2026-05-25",
+      "description": "ACH D- XYZPAY 0042-UMRN26686922",
+      "debit": "299.00",
+      "credit": "0.00",
+      "balance": "564685.10"
+    },
+    {
+      "date": "2026-05-28",
+      "description": "UPI-SAMEER QURESHAN-sameer@oksbi-078269550439-PAYMENT",
+      "debit": "4000.00",
+      "credit": "0.00",
+      "balance": "560685.10"
+    },
+    {
+      "date": "2026-06-01",
+      "description": "NEFT CR-ACME SOFTWORKS PVT LTD-SALARY",
+      "debit": "0.00",
+      "credit": "131500.00",
+      "balance": "692185.10"
+    },
+    {
+      "date": "2026-06-01",
+      "description": "POS XX1399 GREENLEAF GROCERS",
+      "debit": "1597.35",
+      "credit": "0.00",
+      "balance": "690587.75"
+    },
+    {
+      "date": "2026-06-02",
+      "description": "SI-CARD XX1399 IRONPEAK GYM",
+      "debit": "1499.00",
+      "credit": "0.00",
+      "balance": "689088.75"
+    },
+    {
+      "date": "2026-06-03",
+      "description": "SI-CARD XX1399 CLOUDNEST STORAGE",
+      "debit": "75.00",
+      "credit": "0.00",
+      "balance": "689013.75"
+    },
+    {
+      "date": "2026-06-05",
+      "description": "UPI-AUTOPAY-CINEFLIX STREAM-cineflix@okaxis-586021458421",
+      "debit": "199.00",
+      "credit": "0.00",
+      "balance": "688814.75"
+    },
+    {
+      "date": "2026-06-06",
+      "description": "POS XX1399 GREENLEAF GROCERS",
+      "debit": "955.52",
+      "credit": "0.00",
+      "balance": "687859.23"
+    },
+    {
+      "date": "2026-06-08",
+      "description": "POS XX1399 GREENLEAF GROCERS",
+      "debit": "2467.39",
+      "credit": "0.00",
+      "balance": "685391.84"
+    },
+    {
+      "date": "2026-06-10",
+      "description": "ACH D- GRIHA HOME FINANCE EMI-UMRN41363343",
+      "debit": "18450.00",
+      "credit": "0.00",
+      "balance": "666941.84"
+    },
+    {
+      "date": "2026-06-12",
+      "description": "UPI-AUTOPAY-TUNEWAVE MUSIC-tunewave@ybl-804385817625",
+      "debit": "129.00",
+      "credit": "0.00",
+      "balance": "666812.84"
+    },
+    {
+      "date": "2026-06-18",
+      "description": "UPI-AUTOPAY-CITYGRID POWER-citygrid@hdfcbank-386378776040",
+      "debit": "1682.84",
+      "credit": "0.00",
+      "balance": "665130.00"
+    },
+    {
+      "date": "2026-06-25",
+      "description": "ACH D- XYZPAY 0042-UMRN26686922",
+      "debit": "299.00",
+      "credit": "0.00",
+      "balance": "664831.00"
+    },
+    {
+      "date": "2026-06-25",
+      "description": "UPI-NIKHIL DESHVAR-nikhil@oksbi-210481035247-PAYMENT",
+      "debit": "3250.00",
+      "credit": "0.00",
+      "balance": "661581.00"
+    },
+    {
+      "date": "2026-07-01",
+      "description": "NEFT CR-ACME SOFTWORKS PVT LTD-SALARY",
+      "debit": "0.00",
+      "credit": "131500.00",
+      "balance": "793081.00"
+    },
+    {
+      "date": "2026-07-02",
+      "description": "SI-CARD XX1399 IRONPEAK GYM",
+      "debit": "1499.00",
+      "credit": "0.00",
+      "balance": "791582.00"
+    },
+    {
+      "date": "2026-07-03",
+      "description": "SI-CARD XX1399 CLOUDNEST STORAGE",
+      "debit": "75.00",
+      "credit": "0.00",
+      "balance": "791507.00"
+    },
+    {
+      "date": "2026-07-03",
+      "description": "POS XX1399 FRESHBASKET MART",
+      "debit": "682.93",
+      "credit": "0.00",
+      "balance": "790824.07"
+    },
+    {
+      "date": "2026-07-03",
+      "description": "UPI-PRIYA RAMANATHI-priya@oksbi-652491381146-PAYMENT",
+      "debit": "1300.00",
+      "credit": "0.00",
+      "balance": "789524.07"
+    },
+    {
+      "date": "2026-07-05",
+      "description": "UPI-AUTOPAY-CINEFLIX STREAM-cineflix@okaxis-811265844093",
+      "debit": "199.00",
+      "credit": "0.00",
+      "balance": "789325.07"
+    },
+    {
+      "date": "2026-07-08",
+      "description": "POS XX1399 DAILYNEED STORES",
+      "debit": "4343.40",
+      "credit": "0.00",
+      "balance": "784981.67"
+    },
+    {
+      "date": "2026-07-10",
+      "description": "ACH D- GRIHA HOME FINANCE EMI-UMRN41363343",
+      "debit": "18450.00",
+      "credit": "0.00",
+      "balance": "766531.67"
+    },
+    {
+      "date": "2026-07-12",
+      "description": "UPI-AUTOPAY-TUNEWAVE MUSIC-tunewave@ybl-283166323373",
+      "debit": "129.00",
+      "credit": "0.00",
+      "balance": "766402.67"
+    },
+    {
+      "date": "2026-07-15",
+      "description": "UPI-CINEFLIX STREAM-cineflix@okaxis-259967750031-PAYMENT",
+      "debit": "49.00",
+      "credit": "0.00",
+      "balance": "766353.67"
+    },
+    {
+      "date": "2026-07-15",
+      "description": "POS XX1399 DAILYNEED STORES",
+      "debit": "2906.35",
+      "credit": "0.00",
+      "balance": "763447.32"
+    },
+    {
+      "date": "2026-07-18",
+      "description": "UPI-AUTOPAY-CITYGRID POWER-citygrid@hdfcbank-641297447660",
+      "debit": "1220.18",
+      "credit": "0.00",
+      "balance": "762227.14"
+    },
+    {
+      "date": "2026-07-20",
+      "description": "ACH D- SURAKSHA LIFE INSURANCE-UMRN37852223",
+      "debit": "6250.00",
+      "credit": "0.00",
+      "balance": "755977.14"
+    },
+    {
+      "date": "2026-07-25",
+      "description": "ACH D- XYZPAY 0042-UMRN26686922",
+      "debit": "299.00",
+      "credit": "0.00",
+      "balance": "755678.14"
+    },
+    {
+      "date": "2026-08-01",
+      "description": "NEFT CR-ACME SOFTWORKS PVT LTD-SALARY",
+      "debit": "0.00",
+      "credit": "131500.00",
+      "balance": "887178.14"
+    },
+    {
+      "date": "2026-08-02",
+      "description": "SI-CARD XX1399 IRONPEAK GYM",
+      "debit": "1499.00",
+      "credit": "0.00",
+      "balance": "885679.14"
+    },
+    {
+      "date": "2026-08-03",
+      "description": "SI-CARD XX1399 CLOUDNEST STORAGE",
+      "debit": "75.00",
+      "credit": "0.00",
+      "balance": "885604.14"
+    },
+    {
+      "date": "2026-08-04",
+      "description": "POS XX1399 FRESHBASKET MART",
+      "debit": "4389.94",
+      "credit": "0.00",
+      "balance": "881214.20"
+    },
+    {
+      "date": "2026-08-05",
+      "description": "UPI-AUTOPAY-CINEFLIX STREAM-cineflix@okaxis-658280258220",
+      "debit": "199.00",
+      "credit": "0.00",
+      "balance": "881015.20"
+    },
+    {
+      "date": "2026-08-10",
+      "description": "ACH D- GRIHA HOME FINANCE EMI-UMRN41363343",
+      "debit": "18450.00",
+      "credit": "0.00",
+      "balance": "862565.20"
+    },
+    {
+      "date": "2026-08-12",
+      "description": "UPI-AUTOPAY-TUNEWAVE MUSIC-tunewave@ybl-713311592123",
+      "debit": "129.00",
+      "credit": "0.00",
+      "balance": "862436.20"
+    },
+    {
+      "date": "2026-08-14",
+      "description": "UPI-AUTOPAY-TUNEWAVE MUSIC-tunewave@ybl-874572128357",
+      "debit": "129.00",
+      "credit": "0.00",
+      "balance": "862307.20"
+    },
+    {
+      "date": "2026-08-18",
+      "description": "UPI-AUTOPAY-CITYGRID POWER-citygrid@hdfcbank-965709605643",
+      "debit": "1720.01",
+      "credit": "0.00",
+      "balance": "860587.19"
+    },
+    {
+      "date": "2026-08-19",
+      "description": "UPI-PRIYA RAMANATHI-priya@oksbi-204049180535-PAYMENT",
+      "debit": "4200.00",
+      "credit": "0.00",
+      "balance": "856387.19"
+    },
+    {
+      "date": "2026-08-20",
+      "description": "POS XX1399 DAILYNEED STORES",
+      "debit": "2811.11",
+      "credit": "0.00",
+      "balance": "853576.08"
+    },
+    {
+      "date": "2026-08-23",
+      "description": "POS XX1399 FRESHBASKET MART",
+      "debit": "3142.30",
+      "credit": "0.00",
+      "balance": "850433.78"
+    },
+    {
+      "date": "2026-08-25",
+      "description": "ACH D- XYZPAY 0042-UMRN26686922",
+      "debit": "299.00",
+      "credit": "0.00",
+      "balance": "850134.78"
+    },
+    {
+      "date": "2026-08-27",
+      "description": "POS XX1399 FRESHBASKET MART",
+      "debit": "1318.06",
+      "credit": "0.00",
+      "balance": "848816.72"
+    },
+    {
+      "date": "2026-09-01",
+      "description": "NEFT CR-ACME SOFTWORKS PVT LTD-SALARY",
+      "debit": "0.00",
+      "credit": "131500.00",
+      "balance": "980316.72"
+    },
+    {
+      "date": "2026-09-02",
+      "description": "SI-CARD XX1399 IRONPEAK GYM",
+      "debit": "1499.00",
+      "credit": "0.00",
+      "balance": "978817.72"
+    },
+    {
+      "date": "2026-09-03",
+      "description": "SI-CARD XX1399 CLOUDNEST STORAGE",
+      "debit": "75.00",
+      "credit": "0.00",
+      "balance": "978742.72"
+    },
+    {
+      "date": "2026-09-04",
+      "description": "POS XX1399 FRESHBASKET MART",
+      "debit": "352.79",
+      "credit": "0.00",
+      "balance": "978389.93"
+    },
+    {
+      "date": "2026-09-05",
+      "description": "UPI-AUTOPAY-CINEFLIX STREAM-cineflix@okaxis-321571164941",
+      "debit": "199.00",
+      "credit": "0.00",
+      "balance": "978190.93"
+    },
+    {
+      "date": "2026-09-10",
+      "description": "ACH D- GRIHA HOME FINANCE EMI-UMRN41363343",
+      "debit": "18450.00",
+      "credit": "0.00",
+      "balance": "959740.93"
+    },
+    {
+      "date": "2026-09-12",
+      "description": "UPI-AUTOPAY-TUNEWAVE MUSIC-tunewave@ybl-881440190187",
+      "debit": "129.00",
+      "credit": "0.00",
+      "balance": "959611.93"
+    },
+    {
+      "date": "2026-09-17",
+      "description": "POS XX1399 DAILYNEED STORES",
+      "debit": "1061.58",
+      "credit": "0.00",
+      "balance": "958550.35"
+    },
+    {
+      "date": "2026-09-18",
+      "description": "UPI-AUTOPAY-CITYGRID POWER-citygrid@hdfcbank-996444694037",
+      "debit": "1215.82",
+      "credit": "0.00",
+      "balance": "957334.53"
+    },
+    {
+      "date": "2026-09-20",
+      "description": "UPI-PRIYA RAMANATHI-priya@oksbi-360661324965-PAYMENT",
+      "debit": "2600.00",
+      "credit": "0.00",
+      "balance": "954734.53"
+    },
+    {
+      "date": "2026-09-22",
+      "description": "SI-CARD XX1399 WEBHARBOR DOMAINS",
+      "debit": "1299.00",
+      "credit": "0.00",
+      "balance": "953435.53"
+    },
+    {
+      "date": "2026-09-24",
+      "description": "POS XX1399 DAILYNEED STORES",
+      "debit": "3302.39",
+      "credit": "0.00",
+      "balance": "950133.14"
+    },
+    {
+      "date": "2026-09-25",
+      "description": "ACH D- XYZPAY 0042-UMRN26686922",
+      "debit": "299.00",
+      "credit": "0.00",
+      "balance": "949834.14"
+    },
+    {
+      "date": "2026-10-01",
+      "description": "NEFT CR-ACME SOFTWORKS PVT LTD-SALARY",
+      "debit": "0.00",
+      "credit": "131500.00",
+      "balance": "1081334.14"
+    },
+    {
+      "date": "2026-10-02",
+      "description": "SI-CARD XX1399 IRONPEAK GYM",
+      "debit": "1499.00",
+      "credit": "0.00",
+      "balance": "1079835.14"
+    },
+    {
+      "date": "2026-10-03",
+      "description": "SI-CARD XX1399 CLOUDNEST STORAGE",
+      "debit": "75.00",
+      "credit": "0.00",
+      "balance": "1079760.14"
+    },
+    {
+      "date": "2026-10-04",
+      "description": "POS XX1399 GREENLEAF GROCERS",
+      "debit": "461.35",
+      "credit": "0.00",
+      "balance": "1079298.79"
+    },
+    {
+      "date": "2026-10-05",
+      "description": "UPI-AUTOPAY-CINEFLIX STREAM-cineflix@okaxis-117443256885",
+      "debit": "199.00",
+      "credit": "0.00",
+      "balance": "1079099.79"
+    },
+    {
+      "date": "2026-10-06",
+      "description": "UPI-NIKHIL DESHVAR-nikhil@oksbi-808569036345-PAYMENT",
+      "debit": "1450.00",
+      "credit": "0.00",
+      "balance": "1077649.79"
+    },
+    {
+      "date": "2026-10-10",
+      "description": "ACH D- GRIHA HOME FINANCE EMI-UMRN41363343",
+      "debit": "18450.00",
+      "credit": "0.00",
+      "balance": "1059199.79"
+    },
+    {
+      "date": "2026-10-11",
+      "description": "POS XX1399 FRESHBASKET MART",
+      "debit": "2823.62",
+      "credit": "0.00",
+      "balance": "1056376.17"
+    },
+    {
+      "date": "2026-10-12",
+      "description": "UPI-AUTOPAY-TUNEWAVE MUSIC-tunewave@ybl-016128400198",
+      "debit": "129.00",
+      "credit": "0.00",
+      "balance": "1056247.17"
+    },
+    {
+      "date": "2026-10-18",
+      "description": "UPI-AUTOPAY-CITYGRID POWER-citygrid@hdfcbank-689651648078",
+      "debit": "2112.57",
+      "credit": "0.00",
+      "balance": "1054134.60"
+    },
+    {
+      "date": "2026-10-20",
+      "description": "ACH D- SURAKSHA LIFE INSURANCE-UMRN37852223",
+      "debit": "6250.00",
+      "credit": "0.00",
+      "balance": "1047884.60"
+    },
+    {
+      "date": "2026-10-25",
+      "description": "ACH D- XYZPAY 0042-UMRN26686922",
+      "debit": "299.00",
+      "credit": "0.00",
+      "balance": "1047585.60"
+    },
+    {
+      "date": "2026-11-01",
+      "description": "NEFT CR-ACME SOFTWORKS PVT LTD-SALARY",
+      "debit": "0.00",
+      "credit": "131500.00",
+      "balance": "1179085.60"
+    },
+    {
+      "date": "2026-11-02",
+      "description": "SI-CARD XX1399 IRONPEAK GYM",
+      "debit": "1499.00",
+      "credit": "0.00",
+      "balance": "1177586.60"
+    },
+    {
+      "date": "2026-11-03",
+      "description": "SI-CARD XX1399 CLOUDNEST STORAGE",
+      "debit": "75.00",
+      "credit": "0.00",
+      "balance": "1177511.60"
+    },
+    {
+      "date": "2026-11-03",
+      "description": "UPI-SAMEER QURESHAN-sameer@oksbi-178571042491-PAYMENT",
+      "debit": "2000.00",
+      "credit": "0.00",
+      "balance": "1175511.60"
+    },
+    {
+      "date": "2026-11-05",
+      "description": "UPI-AUTOPAY-CINEFLIX STREAM-cineflix@okaxis-632792645154",
+      "debit": "249.00",
+      "credit": "0.00",
+      "balance": "1175262.60"
+    },
+    {
+      "date": "2026-11-10",
+      "description": "ACH D- GRIHA HOME FINANCE EMI-UMRN41363343",
+      "debit": "18450.00",
+      "credit": "0.00",
+      "balance": "1156812.60"
+    },
+    {
+      "date": "2026-11-12",
+      "description": "UPI-AUTOPAY-TUNEWAVE MUSIC-tunewave@ybl-560739273197",
+      "debit": "129.00",
+      "credit": "0.00",
+      "balance": "1156683.60"
+    },
+    {
+      "date": "2026-11-14",
+      "description": "POS XX1399 GREENLEAF GROCERS",
+      "debit": "4231.79",
+      "credit": "0.00",
+      "balance": "1152451.81"
+    },
+    {
+      "date": "2026-11-18",
+      "description": "UPI-AUTOPAY-CITYGRID POWER-citygrid@hdfcbank-695397110098",
+      "debit": "2305.00",
+      "credit": "0.00",
+      "balance": "1150146.81"
+    },
+    {
+      "date": "2026-11-18",
+      "description": "POS XX1399 FRESHBASKET MART",
+      "debit": "1252.41",
+      "credit": "0.00",
+      "balance": "1148894.40"
+    },
+    {
+      "date": "2026-11-25",
+      "description": "ACH D- XYZPAY 0042-UMRN26686922",
+      "debit": "299.00",
+      "credit": "0.00",
+      "balance": "1148595.40"
+    },
+    {
+      "date": "2026-12-01",
+      "description": "NEFT CR-ACME SOFTWORKS PVT LTD-SALARY",
+      "debit": "0.00",
+      "credit": "131500.00",
+      "balance": "1280095.40"
+    },
+    {
+      "date": "2026-12-02",
+      "description": "SI-CARD XX1399 IRONPEAK GYM",
+      "debit": "1499.00",
+      "credit": "0.00",
+      "balance": "1278596.40"
+    },
+    {
+      "date": "2026-12-03",
+      "description": "SI-CARD XX1399 CLOUDNEST STORAGE",
+      "debit": "75.00",
+      "credit": "0.00",
+      "balance": "1278521.40"
+    },
+    {
+      "date": "2026-12-03",
+      "description": "POS XX1399 DAILYNEED STORES",
+      "debit": "1627.18",
+      "credit": "0.00",
+      "balance": "1276894.22"
+    },
+    {
+      "date": "2026-12-05",
+      "description": "UPI-AUTOPAY-CINEFLIX STREAM-cineflix@okaxis-976608565178",
+      "debit": "249.00",
+      "credit": "0.00",
+      "balance": "1276645.22"
+    },
+    {
+      "date": "2026-12-10",
+      "description": "ACH D- GRIHA HOME FINANCE EMI-UMRN41363343",
+      "debit": "18450.00",
+      "credit": "0.00",
+      "balance": "1258195.22"
+    },
+    {
+      "date": "2026-12-11",
+      "description": "POS XX1399 GREENLEAF GROCERS",
+      "debit": "2940.11",
+      "credit": "0.00",
+      "balance": "1255255.11"
+    },
+    {
+      "date": "2026-12-12",
+      "description": "UPI-AUTOPAY-TUNEWAVE MUSIC-tunewave@ybl-438546905982",
+      "debit": "129.00",
+      "credit": "0.00",
+      "balance": "1255126.11"
+    },
+    {
+      "date": "2026-12-14",
+      "description": "POS XX1399 DAILYNEED STORES",
+      "debit": "3596.27",
+      "credit": "0.00",
+      "balance": "1251529.84"
+    },
+    {
+      "date": "2026-12-18",
+      "description": "UPI-AUTOPAY-CITYGRID POWER-citygrid@hdfcbank-169298442782",
+      "debit": "1043.00",
+      "credit": "0.00",
+      "balance": "1250486.84"
+    },
+    {
+      "date": "2026-12-24",
+      "description": "UPI-SAMEER QURESHAN-sameer@oksbi-206419711005-PAYMENT",
+      "debit": "1000.00",
+      "credit": "0.00",
+      "balance": "1249486.84"
+    },
+    {
+      "date": "2026-12-25",
+      "description": "ACH D- XYZPAY 0042-UMRN26686922",
+      "debit": "299.00",
+      "credit": "0.00",
+      "balance": "1249187.84"
+    },
+    {
+      "date": "2026-12-26",
+      "description": "POS XX1399 FRESHBASKET MART",
+      "debit": "2285.18",
+      "credit": "0.00",
+      "balance": "1246902.66"
+    }
+  ],
+  "recurring": [
+    {
+      "merchant": "CINEFLIX STREAM",
+      "channel": "upi_autopay",
+      "frequency": "monthly",
+      "flags": [
+        {
+          "type": "price_increase",
+          "detail": "199.00 to 249.00 in November 2026"
+        }
+      ],
+      "dates": [
+        "2026-01-05",
+        "2026-02-05",
+        "2026-03-05",
+        "2026-04-05",
+        "2026-05-05",
+        "2026-06-05",
+        "2026-07-05",
+        "2026-08-05",
+        "2026-09-05",
+        "2026-10-05",
+        "2026-11-05",
+        "2026-12-05"
+      ]
+    },
+    {
+      "merchant": "TUNEWAVE MUSIC",
+      "channel": "upi_autopay",
+      "frequency": "monthly",
+      "flags": [
+        {
+          "type": "duplicate",
+          "detail": "two debits in August 2026"
+        }
+      ],
+      "dates": [
+        "2026-01-12",
+        "2026-02-12",
+        "2026-03-12",
+        "2026-04-12",
+        "2026-05-12",
+        "2026-06-12",
+        "2026-07-12",
+        "2026-08-12",
+        "2026-08-14",
+        "2026-09-12",
+        "2026-10-12",
+        "2026-11-12",
+        "2026-12-12"
+      ]
+    },
+    {
+      "merchant": "CLOUDNEST STORAGE",
+      "channel": "card_si",
+      "frequency": "monthly",
+      "flags": [],
+      "dates": [
+        "2026-01-03",
+        "2026-02-03",
+        "2026-03-03",
+        "2026-04-03",
+        "2026-05-03",
+        "2026-06-03",
+        "2026-07-03",
+        "2026-08-03",
+        "2026-09-03",
+        "2026-10-03",
+        "2026-11-03",
+        "2026-12-03"
+      ]
+    },
+    {
+      "merchant": "IRONPEAK GYM",
+      "channel": "card_si",
+      "frequency": "monthly",
+      "flags": [
+        {
+          "type": "possibly_unused",
+          "detail": "no debit March to May 2026, then debit in June 2026"
+        }
+      ],
+      "dates": [
+        "2026-01-02",
+        "2026-02-02",
+        "2026-06-02",
+        "2026-07-02",
+        "2026-08-02",
+        "2026-09-02",
+        "2026-10-02",
+        "2026-11-02",
+        "2026-12-02"
+      ]
+    },
+    {
+      "merchant": "SURAKSHA LIFE INSURANCE",
+      "channel": "nach_ecs",
+      "frequency": "quarterly",
+      "flags": [],
+      "dates": [
+        "2026-01-20",
+        "2026-04-20",
+        "2026-07-20",
+        "2026-10-20"
+      ]
+    },
+    {
+      "merchant": "GRIHA HOME FINANCE EMI",
+      "channel": "nach_ecs",
+      "frequency": "monthly",
+      "flags": [],
+      "dates": [
+        "2026-01-10",
+        "2026-02-10",
+        "2026-03-10",
+        "2026-04-10",
+        "2026-05-10",
+        "2026-06-10",
+        "2026-07-10",
+        "2026-08-10",
+        "2026-09-10",
+        "2026-10-10",
+        "2026-11-10",
+        "2026-12-10"
+      ]
+    },
+    {
+      "merchant": "CITYGRID POWER",
+      "channel": "upi_autopay",
+      "frequency": "monthly",
+      "flags": [],
+      "dates": [
+        "2026-01-18",
+        "2026-02-18",
+        "2026-03-18",
+        "2026-04-18",
+        "2026-05-18",
+        "2026-06-18",
+        "2026-07-18",
+        "2026-08-18",
+        "2026-09-18",
+        "2026-10-18",
+        "2026-11-18",
+        "2026-12-18"
+      ]
+    },
+    {
+      "merchant": "WEBHARBOR DOMAINS",
+      "channel": "card_si",
+      "frequency": "yearly",
+      "flags": [],
+      "dates": [
+        "2026-09-22"
+      ]
+    },
+    {
+      "merchant": "XYZPAY 0042",
+      "channel": "nach_ecs",
+      "frequency": "monthly",
+      "flags": [
+        {
+          "type": "unrecognised",
+          "detail": "narration does not name a merchant"
+        }
+      ],
+      "dates": [
+        "2026-01-25",
+        "2026-02-25",
+        "2026-03-25",
+        "2026-04-25",
+        "2026-05-25",
+        "2026-06-25",
+        "2026-07-25",
+        "2026-08-25",
+        "2026-09-25",
+        "2026-10-25",
+        "2026-11-25",
+        "2026-12-25"
+      ]
+    }
+  ]
+}
