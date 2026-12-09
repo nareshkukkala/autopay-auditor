@@ -37,13 +37,13 @@ export function CancelGuide({ item, display }: { item: Item; display: string }) 
   useEffect(() => { sendEvent("cancel_guide_opened", { channel }); }, [channel]);
   useEffect(() => {
     setBlocked(!storageOk());
-    setRemind(remindersOn() && !!find(item.id));
+    setRemind(!!find(item.id));
     const r = find(item.id);
     if (r) setDate(r.cancelled ?? (r.marked < today() ? r.marked : "")); // only an older record prefills; a record made today has no date yet
   }, [item.id]);
 
   function toggle(on: boolean) {
-    setRemindersOn(on);
+    setRemindersOn(item.id, on);
     setRemind(on);
     if (on && find(item.id)) return; // keep the original marked date and any snooze
     if (on) put({ key: item.id, merchant: display.replace(/^Possibly /, ""), channel: item.channel, marked: today(), ...(checked ? { cancelled: checked } : {}) });

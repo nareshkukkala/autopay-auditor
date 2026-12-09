@@ -89,3 +89,7 @@
 - source_plan: none
   summary: Resolved 2026-12-09: the PDF drops Possibly for items you answered Yes on the report. The browser sends only those item ids with the download (?mine=); the API keeps no answer. Low-confidence names still say Possibly, as on the report. No end-to-end test opens the PDF after a Yes.
   evidence: Owner request after the final review.
+
+- source_plan: none
+  summary: Resolved 2026-12-09: the reminder switch is per item. Cancel starts a reminder unless that item's switch was turned off; the old global preference is gone (a stored autopay.remind value is ignored). Clear all reminders also forgets the per-item opt-outs.
+  evidence: Owner request.

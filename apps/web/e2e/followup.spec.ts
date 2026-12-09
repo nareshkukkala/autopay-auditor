@@ -132,3 +132,20 @@ test("more than 3 due items show 3 and a more link; Clear all reminders empties 
   await expect(page.getByText("Reminders cleared.")).toBeVisible();
   expect(await records(page)).toHaveLength(0);
 });
+
+test("switching reminders off for one item leaves the others on, and a later Cancel respects it", async ({ page }) => {
+  const items = await report(page);
+  const [a, b] = [items.find((i) => i.channel === "upi_autopay")!, items.find((i) => i.channel === "card_si")!];
+  await markCancel(page, a);
+  await page.locator(`#card-${b.id}`).getByRole("radio", { name: "Cancel" }).click();
+  await expect.poll(() => records(page)).toHaveLength(2);
+  await page.locator(`#card-${a.id}`).getByRole("link", { name: "See details" }).click();
+  await page.getByLabel("Remind me in 7 days").uncheck();
+  await expect.poll(async () => (await records(page)).map((r: { key: string }) => r.key)).toEqual([b.id]);
+  await page.getByRole("link", { name: "← Back to list" }).click();
+  const card = page.locator(`#card-${a.id}`);
+  await card.getByRole("radio", { name: "Cancel" }).click(); // clear
+  await card.getByRole("radio", { name: "Cancel" }).click(); // mark again
+  await expect(card.getByRole("radio", { name: "Cancel" })).toBeChecked();
+  expect((await records(page)).map((r: { key: string }) => r.key)).toEqual([b.id]);
+});

@@ -2,7 +2,6 @@
 export type Reminder = { key: string; merchant: string; channel: string; marked: string; cancelled?: string; snoozed?: string };
 
 const KEY = "autopay.reminders";
-const PREF = "autopay.remind";
 
 export const today = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -43,9 +42,12 @@ function save(list: Reminder[]) {
   }
 }
 
-export const remindersOn = () => storageOk() && localStorage.getItem(PREF) !== "0";
-export function setRemindersOn(on: boolean) {
-  try { localStorage.setItem(PREF, on ? "1" : "0"); } catch { /* ignore */ }
+/** Per item: Cancel starts a reminder unless the user switched this item's off. */
+const OPT_OUT = "autopay.reminders.off";
+const optedOut = (): string[] => { try { const v = JSON.parse(localStorage.getItem(OPT_OUT) ?? "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
+export const remindersOn = (key: string) => storageOk() && !optedOut().includes(key);
+export function setRemindersOn(key: string, on: boolean) {
+  try { localStorage.setItem(OPT_OUT, JSON.stringify(on ? optedOut().filter((k) => k !== key) : [...new Set([...optedOut(), key])])); } catch { /* ignore */ }
 }
 
 export function put(r: Reminder) {
@@ -59,6 +61,7 @@ export function remove(key: string) {
 }
 export function clearAll() {
   save([]);
+  try { localStorage.removeItem(OPT_OUT); } catch { /* ignore */ }
 }
 export const find = (key: string) => load().find((x) => x.key === key);
 

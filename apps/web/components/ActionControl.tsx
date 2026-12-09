@@ -27,7 +27,7 @@ export function ActionControl({ item, display }: { item: Item; display: string }
       const next = item.action === a ? null : a;
       setReport(await setAction(sessionId, item.id, next));
       if (next === "cancel") {
-        if (remindersOn() && !find(item.id)) put({ key: item.id, merchant: display.replace(/^Possibly /, ""), channel: item.channel, marked: today() });
+        if (remindersOn(item.id) && !find(item.id)) put({ key: item.id, merchant: display.replace(/^Possibly /, ""), channel: item.channel, marked: today() });
       } else remove(item.id); // clearing Cancel, or choosing Keep or Dispute, ends the reminder
     } catch (e) {
       if (!endIfGone(e)) setError("Could not save. Try again.");
