@@ -22,6 +22,7 @@ class Session:
     actions: dict[str, str] = field(default_factory=dict)  # item id -> keep | cancel | dispute (INV-8: dies with the Session)
     unused: set[str] = field(default_factory=set)  # item ids the user marked unused
     cancelled: dict[str, date] = field(default_factory=dict)  # item id -> date the user says they cancelled
+    reported: bool = False  # a report was built for this Session, so its end is one measurable report (OKR-8, OKR-10)
     enriched: dict = field(default_factory=dict)  # (merchant, channel) -> item; cleared when transactions change
 
 
@@ -30,6 +31,7 @@ class SessionStore:
         self._items: dict[str, Session] = {}
         self._idle = idle_minutes * 60
         self.clock = clock
+        self.on_end: Callable[[Session], None] = lambda s: None  # called once as a Session ends, however it ends
 
     def create(self) -> Session:
         s = Session(id=str(uuid.uuid4()), last_seen=self.clock())
@@ -40,11 +42,20 @@ class SessionStore:
         """Return the live session and refresh its idle timer; sweep expired ones (E02-REQ-12)."""
         now = self.clock()
         for sid in [k for k, v in self._items.items() if now - v.last_seen > self._idle]:
-            del self._items[sid]
+            self._end(self._items.pop(sid))
         s = self._items.get(session_id)
         if s:
             s.last_seen = now
         return s
 
     def delete(self, session_id: str) -> bool:
-        return self._items.pop(session_id, None) is not None
+        s = self._items.pop(session_id, None)
+        if s is not None:
+            self._end(s)
+        return s is not None
+
+    def _end(self, s: Session) -> None:
+        try:
+            self.on_end(s)
+        except Exception:  # a logging problem must never stop a Session from ending
+            pass

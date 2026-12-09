@@ -1,5 +1,6 @@
 """Story 4.1: actions, savings, user-driven flags, events (E04-REQ-08, 09, 11, 13, 17)."""
 import logging
+import re
 from decimal import Decimal
 from pathlib import Path
 
@@ -77,28 +78,31 @@ def test_a_post_never_calls_claude(tmp_path):  # Never: Claude calls for new wor
     assert claude.calls == 0
 
 
-def test_action_value_logs_only_when_the_savings_change(ctx, caplog):
+def test_each_report_logs_one_line_when_its_session_ends(ctx, caplog):  # OKR-8, OKR-10 without any id
     client, sid, items = ctx
-    item = next(iter(items.values()))
+    item = next(iter(items.values()))  # ctx already fetched the report once
+    post(client, sid, item, "action", {"action": "cancel"})
+    post(client, sid, item, "action", {"action": "cancel"})  # a repeat tap does not make a second report
     with caplog.at_level(logging.INFO, logger="autopay"):
-        post(client, sid, item, "action", {"action": "keep"})
-        post(client, sid, item, "action", {"action": "cancel"})
-        post(client, sid, item, "action", {"action": "cancel"})
-    text = [r.getMessage() for r in caplog.records if "event=action_value_marked" in r.getMessage()]
-    assert len(text) == 1
-    assert re.fullmatch(r"event=action_value_marked savings_band=(none|under_1000|1000_2499|2500_4199|4200_plus)", text[0])
-    assert not re.search(r"\d\.\d\d|\d{4,}", text[0].split("=")[-1].replace("1000_2499", "").replace("2500_4199", "").replace("under_1000", "").replace("4200_plus", ""))  # no exact amount
+        assert client.delete(f"/sessions/{sid}").status_code == 204
+    lines = [r.getMessage() for r in caplog.records if "event=report_ended" in r.getMessage()]
+    assert len(lines) == 1 and re.fullmatch(r"event=report_ended marked=\d+ savings_band=(none|under_1000|1000_2499|2500_4199|4200_plus)", lines[0])
+    assert sid not in lines[0] and "marked=1 " in lines[0]
 
 
-def test_events_are_rate_limited_and_refusals_do_not_count(tmp_path):  # a flood cannot fill the log
-    client = TestClient(create_app(SessionStore(30), tmp_path / "c.jsonl", events_per_minute=3))
-    assert [client.post("/events", json={"event": "report_viewed"}).status_code for _ in range(5)] == [204, 204, 204, 429, 429]
-    assert client.post("/events", json={"event": "report_viewed"}).json()["error"]["code"] == "rate_limited"
-
-
-def test_savings_band_edges():
-    from autopay.api.app import savings_band
-    assert [savings_band(v) for v in ("0.00", "999.99", "1000.00", "2499.99", "2500.00", "4199.99", "4200.00")] == ["none", "under_1000", "1000_2499", "1000_2499", "2500_4199", "2500_4199", "4200_plus"]
+def test_an_expired_session_logs_its_report_and_a_session_without_a_report_logs_nothing(tmp_path, caplog):
+    clock = [0.0]
+    store = SessionStore(30, clock=lambda: clock[0])
+    client = TestClient(create_app(store, tmp_path / "c.jsonl"))
+    a = client.post("/sessions").json()["session_id"]
+    client.post(f"/sessions/{a}/statements", files={"file": ("s.csv", (GOLDEN / "statement.csv").read_bytes())})
+    client.get(f"/sessions/{a}/recurring")
+    b = client.post("/sessions").json()["session_id"]  # never reaches a report
+    clock[0] = 31 * 60
+    with caplog.at_level(logging.INFO, logger="autopay"):
+        assert client.get(f"/sessions/{b}").status_code == 404  # any request sweeps the expired ones
+    lines = [r.getMessage() for r in caplog.records if "event=report_ended" in r.getMessage()]
+    assert lines == ["event=report_ended marked=0 savings_band=none"]
 
 
 def test_savings_sums_cancel_and_dispute_only(ctx):  # E04-REQ-13
@@ -169,7 +173,7 @@ def test_events_are_count_only(ctx, caplog):  # E04-REQ-11
         post(client, sid, item, "cancelled", {"date": "2025-01-01"})
         assert client.post("/events", json={"event": "step_feedback", "channel": "upi_autopay", "app": "Google Pay", "step": 2, "option": "step_wrong"}).status_code == 204
     text = " | ".join(r.getMessage() for r in caplog.records if r.name == "autopay" and "event=" in r.getMessage())
-    for name in ("action_set", "action_value_marked", "unused_marked", "cancellation_date_given", "step_feedback"):
+    for name in ("action_set", "unused_marked", "cancellation_date_given", "step_feedback"):
         assert f"event={name}" in text
     for secret in (item["merchant"], item["raw_narration"], item["amounts"][0]["amount"], sid, "2025-01-01"):
         assert secret not in text

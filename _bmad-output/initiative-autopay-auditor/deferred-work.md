@@ -51,3 +51,7 @@
 - source_plan: none
   summary: Resolved 2026-12-09: /events now has a shared 600-per-minute limit (429 rate_limited) and the consent check uses an in-memory set instead of re-reading consent.jsonl per request. Still open: consent.jsonl is a local file (needs durable storage on a host that resets its disk), and OKR-8 and OKR-10 still lack a per-report key to count one report once.
   evidence: Whole-build review, then the log fixes.
+
+- source_plan: none
+  summary: Resolved 2026-12-09: the per-report key. The API writes one `report_ended marked=N savings_band=...` line as each Session that built a report ends, replacing the per-change action_value_marked line. OKR-10 is the share of report_ended lines with marked above 0; OKR-8 is read per band; OKR-9 stays report_viewed.
+  evidence: Whole-build review follow-up. A Session that never built a report logs nothing.

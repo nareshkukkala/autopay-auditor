@@ -434,7 +434,7 @@ Count-only log lines. No narrations, amounts, names or merchants. No analytics s
 | --- | --- | --- |
 | `report_viewed` | Report finishes loading | OKR-9 |
 | `action_set` with `action` | An action saves | OKR-8, OKR-10 |
-| `action_value_marked` | Savings bar value changes; carries a savings band (none, under_1000, 1000_2499, 2500_4199, 4200_plus), never an exact amount | OKR-8 |
+| `report_ended` | The Session ends (Delete my data, tab close or 30 minutes idle) after a report was built; carries `marked` (items set to Cancel or Dispute) and a savings band (none, under_1000, 1000_2499, 2500_4199, 4200_plus), no id and no exact amount | OKR-8, OKR-10 |
 | `cancel_guide_opened` with `channel` | Cancel guide shows | funnel |
 | `step_feedback` with `channel`, `app`, `step`, `option` | Feedback sends | steps accuracy |
 | `dispute_copied`, `grievance_opened` with `bank` | Buttons tap | funnel |

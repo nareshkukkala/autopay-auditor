@@ -74,6 +74,16 @@ def create_app(store: SessionStore | None = None, consent_log: Path | None = Non
     consent_log = consent_log or Path(os.getenv("CONSENT_LOG_PATH", "consent.jsonl"))
     retention = int(os.getenv("CONSENT_RETENTION_DAYS", "30"))
     app.state.store = store
+
+    def report_ended(s):
+        """One count-only line per report, written as its Session ends, so OKR-8 and OKR-10 count each report once with no id (E04-REQ-11)."""
+        if not s.reported:
+            return
+        out = _recurring(s, ask=False)
+        n = sum(1 for i in out["items"] if i["action"] in ("cancel", "dispute"))
+        log.info("event=report_ended marked=%d savings_band=%s", n, savings_band(out["savings_yearly"]))
+
+    store.on_end = report_ended
     consented: set[str] = set()  # sessions that gave consent in this process; the log is append-only evidence, not read per request
     event_times: deque[float] = deque()  # one shared window: events carry no client identity, so the limit is global (shortcut: per-client limits need an identity we avoid)
     enrich_lock = threading.Lock()  # the route runs in a threadpool; the Claude request budget is shared state
@@ -169,6 +179,7 @@ def create_app(store: SessionStore | None = None, consent_log: Path | None = Non
         s = store.get(session_id)
         if s is None:
             raise ApiError(404, "session_not_found", "No such session.")
+        s.reported = True
         with enrich_lock:
             return _recurring(s)
 
@@ -205,12 +216,9 @@ def create_app(store: SessionStore | None = None, consent_log: Path | None = Non
     @app.post("/sessions/{session_id}/items/{item_id}/action")
     def set_action(session_id: str, item_id: str, body: ActionBody):
         s = _known_item(session_id, item_id)
-        before = _recurring(s, ask=False)["savings_yearly"]
         s.actions.pop(item_id, None) if body.action is None else s.actions.__setitem__(item_id, body.action)
         out = _recurring(s, ask=False)
         log.info("event=action_set action=%s", body.action or "cleared")
-        if out["savings_yearly"] != before:  # only when the bar changes; a band, never an amount (OKR-8)
-            log.info("event=action_value_marked savings_band=%s", savings_band(out["savings_yearly"]))
         return out
 
     @app.post("/sessions/{session_id}/items/{item_id}/unused")
