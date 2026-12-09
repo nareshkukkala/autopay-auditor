@@ -21,7 +21,7 @@ main.report { padding-bottom: 6rem; }
 a.plain { color: inherit; text-decoration: none; }
 .check { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; }
 .check input { width: 22px; height: 22px; }
-.meta { font-size: 0.875rem; line-height: 1.4; color: #555; }
+.meta { font-size: 1rem; line-height: 1.4; color: #555; }
 .total { font-size: 2rem; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
 .amount { font-weight: 700; font-variant-numeric: tabular-nums; }
 .row { display: flex; justify-content: space-between; gap: 0.5rem; align-items: baseline; }
@@ -48,3 +48,17 @@ label.choice:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
 .skel { height: 84px; background: linear-gradient(90deg, #eee, #f6f6f6, #eee); border-radius: 8px; margin: 0.75rem 0; }
 .facts { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1rem; }
 .facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+/* Cancel guide and dispute draft */
+main.report h3 { font-size: 1rem; margin: 1rem 0 0.5rem; }
+ol.steps { padding-left: 1.25rem; }
+ol.steps li { margin: 0.5rem 0; }
+ol.steps li .lnk { display: flex; font-size: 0.875rem; }
+textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 0.5rem; border: 1px solid #888; border-radius: 6px; }
+a.button.alt, button.alt { background: #fff; color: #1a56db; border: 1px solid #1a56db; }
+.act.two { grid-template-columns: 1fr; }
+dialog.sheet { border: 0; border-radius: 12px; max-width: 24rem; width: calc(100% - 2rem); padding: 1rem; }
+dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.4); }
+.row2 { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; }
+.row2 input { width: 22px; height: 22px; }
+input[type="date"] { min-height: 44px; font: inherit; }

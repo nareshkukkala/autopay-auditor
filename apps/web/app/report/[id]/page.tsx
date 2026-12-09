@@ -10,6 +10,8 @@ import { suggestion, view } from "@/lib/report";
 import { ActionControl } from "@/components/ActionControl";
 import { FlagChips } from "@/components/Chips";
 import { Ended } from "@/components/Ended";
+import { CancelGuide } from "@/components/CancelGuide";
+import { DisputeDraft } from "@/components/DisputeDraft";
 import { IsThisYours } from "@/components/IsThisYours";
 import { useReport, useSession } from "../../session";
 
@@ -75,6 +77,8 @@ export default function ItemPage() {
       <label className="check"><input type="checkbox" checked={item.unused} disabled={!online} aria-describedby="unused-help" onChange={(e) => mark(e.target.checked)} /> I don&apos;t use this</label>
       <p id="unused-help" className="meta">We will flag it as maybe unused.</p>
       {error && <p className="error" role="alert">{error}</p>}
+      {item.action === "cancel" && <CancelGuide item={item} display={v.name} />}
+      {item.action === "dispute" && <DisputeDraft item={item} flags={v.flags.map((f) => f.type)} />}
     </main>
   );
 }

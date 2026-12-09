@@ -35,3 +35,7 @@
 - source_plan: story-a-user-reads-the-report-and-marks-keep-cancel-or-dispute-plan.md
   summary: The report filter and scroll position reset when the user returns from Item detail (focus returns to the card).
   evidence: Review of story 4.2. Back is a fresh navigation to /report; keeping the filter in the Session context and restoring scroll would fix it. Also cosmetic: dim the savings bar while a save is in flight, show the Got it notice after Yes, place the mark-unused error under the field.
+
+- source_plan: story-a-user-gets-cancellation-steps-and-a-dispute-draft-with-the-plan.md
+  summary: Story 4.3 polish left open: a flag that arrives after the user edits the draft does not rewrite the paragraph; the subject line shows one amount when debits differ; the stored cancellation date is not shown on return; status messages mount with their text (use persistent live regions); feedback options need a fieldset; the sheet is a centred dialog, not a bottom sheet; cancel_guide_opened counts every mount; the draft says Rs and ungrouped amounts.
+  evidence: Review of story 4.3. None blocks use; the owner still reviews guidance.json and supplies grievance links before launch.

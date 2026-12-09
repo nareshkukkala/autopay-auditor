@@ -80,7 +80,18 @@ async function post(path: string, body: unknown): Promise<Report> {
 export const setAction = (sid: string, id: string, action: ActionName | null) => post(`/sessions/${sid}/items/${id}/action`, { action });
 export const setUnused = (sid: string, id: string, unused: boolean) => post(`/sessions/${sid}/items/${id}/unused`, { unused });
 
+/** Same event, but says whether it was accepted; used where the user needs to know (step feedback). */
+export async function postEvent(event: string, fields: Record<string, string | number>): Promise<boolean> {
+  try {
+    return (await fetch(`${BASE}/events`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ event, ...fields }) })).ok;
+  } catch {
+    return false;
+  }
+}
+
 /** Count-only event; failures are ignored because a missed count must never block the user. */
 export function sendEvent(event: string, fields: Record<string, string | number> = {}): void {
   fetch(`${BASE}/events`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ event, ...fields }), keepalive: true }).catch(() => {});
 }
+
+export const setCancelled = (sid: string, id: string, date: string | null) => post(`/sessions/${sid}/items/${id}/cancelled`, { date });

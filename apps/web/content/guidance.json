@@ -1,6 +1,7 @@
 {
   "_note": "First draft by Sofia (2026-12-09). Every step, paragraph and link needs the owner's accuracy review before launch (E04 open question OQ-4). Set reviewed to true per entry once checked. A null grievance link makes the web app show 'Find your bank's grievance page'.",
   "reviewed": false,
+  "after_cancel": "After you cancel: keep an eye on your next statement.",
   "cancel": {
     "upi_autopay": {
       "where": "This payment runs through a UPI app. You stop it inside that app.",
@@ -14,12 +15,12 @@
     },
     "card_si": {
       "where": "This payment runs on a standing instruction on your card. You stop it with the card issuer or the merchant.",
-      "generic": ["Open the merchant's app or website and cancel the plan or subscription there.", "If the plan cannot be cancelled there, open your card issuer's app or net banking.", "Find Standing Instructions, E-mandates or Manage Recurring Payments.", "Select the payment and choose Cancel or Revoke (stop).", "If you cannot find it, call the number on the back of your card and ask them to stop the standing instruction."],
+      "generic": ["Open the merchant's app or website and cancel the plan or subscription there.", "If the plan cannot be cancelled there, open your card issuer's app or net banking.", "Find Standing Instructions, E-mandates or Manage Recurring Payments.", "Select the payment and choose Cancel or Revoke (stop).", "Cannot find it? Call the number on your card and ask them to stop the standing instruction."],
       "tell_merchant": "Also tell the merchant, so they do not try the card again."
     },
     "nach_ecs": {
       "where": "This payment runs on a bank mandate. You stop it with your bank, and ask the merchant to stop it too.",
-      "generic": ["Write to the merchant and ask them to cancel the mandate and the plan.", "Open your bank's net banking or app and look for Mandates, e-NACH or Manage Auto Debits.", "Select the mandate and choose Cancel or Stop.", "If your bank has no such option, visit the branch or write to the bank asking it to stop the mandate for this payee.", "Keep the reference number the bank gives you."],
+      "generic": ["Write to the merchant and ask them to cancel the mandate and the plan.", "Open your bank's net banking or app and look for Mandates, e-NACH or Manage Auto Debits.", "Select the mandate and choose Cancel or Stop.", "No such option? Visit the branch or write to your bank asking it to stop this payee's mandate.", "Keep the reference number the bank gives you."],
       "tell_merchant": "Also tell the merchant in writing and keep a copy."
     },
     "other": {
