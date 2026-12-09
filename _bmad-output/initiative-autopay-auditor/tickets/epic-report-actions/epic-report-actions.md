@@ -60,4 +60,9 @@ Users act on what the audit finds: reports with a Cancel or Dispute reach OKR-10
 
 ## Notes
 
-- Open question: UX for the report and Actions screens; offer Sally (ux-epic) in a fresh chat at E04 inception.
+- Decision: 2026-12-09 — UX comes first: Sally (`bmad-agent-ux-designer`, `ux-epic`) designs the report and Actions screens in a fresh chat before E04 is sliced. Declined: plain layout like the upload page.
+- Open question: UX for the report screen, the Keep, Cancel and Dispute flow, the Is this yours prompt, the Anything missing prompt, and the 7-day prompt; settled by Sally's `ux-epic`, then Sofia re-runs refine and slice.
+- Decision: 2026-12-09 — The 7-day follow-through (OKR-11) is an on-device reminder: the browser keeps the cancelled item names and dates in local storage and asks on the next visit after 7 days whether each cancellation worked. The service stores nothing for it.
+- Decision: 2026-12-09 — Sofia drafts the first cancellation steps (per channel, in an editable content file) and the dispute template with the bank-decides note; the user reviews them for accuracy before launch.
+- Decision: 2026-12-09 — The user-driven flags move here from E03: user-marked unused raises `possibly_unused`, and a user-given cancellation date raises `charged_after_cancel` for parsed debits after that date. The API computes both from parsed transactions (INV-3).
+- Parked: analytics events for OKR-8..OKR-11 are count-only log lines, as for OKR-9; no analytics store in the MVP.
