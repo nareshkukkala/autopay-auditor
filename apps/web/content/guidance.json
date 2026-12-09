@@ -1,0 +1,50 @@
+{
+  "_note": "First draft by Sofia (2026-12-09). Every step, paragraph and link needs the owner's accuracy review before launch (E04 open question OQ-4). Set reviewed to true per entry once checked. A null grievance link makes the web app show 'Find your bank's grievance page'.",
+  "reviewed": false,
+  "cancel": {
+    "upi_autopay": {
+      "where": "This payment runs through a UPI app. You stop it inside that app.",
+      "apps": {
+        "Google Pay": ["Open Google Pay and tap your profile picture.", "Tap Autopay.", "Tap the payment you want to stop.", "Tap Revoke (stop) or Cancel, then confirm with your UPI PIN."],
+        "PhonePe": ["Open PhonePe and tap your profile picture.", "Tap Payment Management, then AutoPay.", "Tap the payment you want to stop.", "Tap Revoke (stop) or Cancel, then confirm."],
+        "Paytm": ["Open Paytm and tap your profile picture.", "Tap Automatic Payments.", "Tap the payment you want to stop.", "Tap Cancel or Revoke (stop), then confirm."]
+      },
+      "generic": ["Open the UPI app you used to set this payment up.", "Find the AutoPay, Mandates or Automatic Payments section.", "Tap the payment you want to stop.", "Tap Revoke (stop) or Cancel, then confirm."],
+      "tell_merchant": "Also tell the merchant, in case they keep the plan open."
+    },
+    "card_si": {
+      "where": "This payment runs on a standing instruction on your card. You stop it with the card issuer or the merchant.",
+      "generic": ["Open the merchant's app or website and cancel the plan or subscription there.", "If the plan cannot be cancelled there, open your card issuer's app or net banking.", "Find Standing Instructions, E-mandates or Manage Recurring Payments.", "Select the payment and choose Cancel or Revoke (stop).", "If you cannot find it, call the number on the back of your card and ask them to stop the standing instruction."],
+      "tell_merchant": "Also tell the merchant, so they do not try the card again."
+    },
+    "nach_ecs": {
+      "where": "This payment runs on a bank mandate. You stop it with your bank, and ask the merchant to stop it too.",
+      "generic": ["Write to the merchant and ask them to cancel the mandate and the plan.", "Open your bank's net banking or app and look for Mandates, e-NACH or Manage Auto Debits.", "Select the mandate and choose Cancel or Stop.", "If your bank has no such option, visit the branch or write to the bank asking it to stop the mandate for this payee.", "Keep the reference number the bank gives you."],
+      "tell_merchant": "Also tell the merchant in writing and keep a copy."
+    },
+    "other": {
+      "where": "We could not tell how this is paid. Start with the merchant, then your bank.",
+      "generic": ["Open the merchant's app or website and cancel the plan there.", "Check your UPI app for AutoPay or Mandates and stop it if it appears.", "Check your card issuer's app for Standing Instructions.", "If the debit still comes, ask your bank to stop payments to this payee."],
+      "tell_merchant": null
+    }
+  },
+  "dispute": {
+    "notice": "The bank decides every dispute. This message only asks them to look. It is not legal advice.",
+    "fill_in": "Add your account number and name in the brackets. We never ask for them here.",
+    "template": "To: {bank} customer support / grievance cell\nSubject: Request to review {count} debit(s) of Rs {amount} to {merchant}\n\nDear Sir or Madam,\n\nMy account [your account number] shows these debits to \"{raw_narration}\":\n{debits}\n\n{paragraph}\n\nPlease review these debits and tell me the result. Please stop any mandate for this payee.\n\n[your name]",
+    "paragraphs": {
+      "duplicate": "Two debits fell in one billing cycle. I ask you to review the second one.",
+      "unrecognised": "I do not recognise this payee and did not knowingly authorise it.",
+      "charged_after_cancel": "I cancelled this service on {date}. Debits continued after that date.",
+      "price_increase": "The amount changed from Rs {old} to Rs {new} without a notice I can find.",
+      "default": "I ask you to review these debits."
+    },
+    "banks": {
+      "hdfc": {"name": "HDFC Bank", "grievance_url": null},
+      "sbi": {"name": "SBI", "grievance_url": null},
+      "icici": {"name": "ICICI Bank", "grievance_url": null},
+      "axis": {"name": "Axis Bank", "grievance_url": null},
+      "union": {"name": "Union Bank of India", "grievance_url": null}
+    }
+  }
+}

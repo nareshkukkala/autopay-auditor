@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E04 report flow mockup</title>
+<!-- Governs: EXPERIENCE.md#surface-report, #surface-item-detail, #surface-cancel-guide, #surface-dispute-draft,
+     #surface-is-this-yours, #surface-anything-missing, #surface-follow-up, #state-patterns. Tokens: DESIGN.md.
+     Demo numbers are hard-coded. In the product the API supplies every number (AD-11). -->
+<style>
+:root{--base:#FAFAFA;--raised:#fff;--ink:#1A1A1A;--ink2:#555;--line:#DDD;--act:#1A56DB;--dng:#B00020;--dngs:#FDECEE;--wrn:#8A5A00;--wrns:#FFF8E1;--ok:#1B6E3C;--oks:#E8F5EC;--inf:#1A56DB;--infs:#EAF1FF}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--base)}
+.bar{display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:#222;position:sticky;top:0;z-index:5}
+.bar button{min-height:32px;padding:2px 10px;font-size:13px;background:#444;color:#fff;border:0;border-radius:4px;cursor:pointer}
+.bar button.on{background:var(--act)}
+main{max-width:36rem;margin:0 auto;padding:16px 16px 96px}
+h1{font-size:24px;line-height:1.25;margin:8px 0}
+h2{font-size:18px;margin:16px 0 8px}
+.card{background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:16px;margin:12px 0}
+.card.ask{border-left:3px solid var(--wrn)}
+.meta{font-size:14px;line-height:1.4;color:var(--ink2)}
+.total{font-size:32px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.chip{display:inline-block;font-size:13px;padding:2px 10px;border-radius:9999px;margin:6px 6px 0 0}
+.chip.w{background:var(--wrns);color:var(--wrn)}.chip.d{background:var(--dngs);color:var(--dng)}
+.fil{display:flex;gap:8px;margin:12px 0}
+button,select,input,textarea{font:inherit}
+.fil button,.pick button{min-height:44px;padding:0 14px;border:1px solid #888;background:#fff;border-radius:9999px;cursor:pointer}
+.fil button.on,.pick button.on{background:var(--act);color:#fff;border-color:var(--act)}
+.act{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.act button{min-height:44px;border:1px solid #888;background:#fff;border-radius:6px;cursor:pointer}
+.act button[aria-checked=true]{background:var(--act);color:#fff;border-color:var(--act)}
+.btn{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--act);background:var(--act);color:#fff;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.s{background:#fff;color:var(--ink);border-color:#888}
+.note{border-radius:8px;padding:12px;margin:12px 0}
+.note.i{background:var(--infs)}.note.o{background:var(--oks)}.note.e{background:var(--dngs);color:var(--dng)}
+.sav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px}
+.sav>div{max-width:36rem;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
+ol{padding-left:20px}li{margin:10px 0}
+.lnk{background:none;border:0;color:var(--act);text-decoration:underline;cursor:pointer;min-height:44px;padding:0}
+textarea{width:100%;min-height:210px;padding:10px;border:1px solid #888;border-radius:6px}
+input[type=date]{min-height:44px;padding:0 8px;border:1px solid #888;border-radius:6px}
+.skel{height:84px;background:linear-gradient(90deg,#eee,#f6f6f6,#eee);border-radius:8px;margin:12px 0}
+</style>
+</head>
+<body>
+<div class="bar" role="toolbar" aria-label="Mockup states">
+  <button data-s="report" class="on">Report</button><button data-s="loading">Loading</button><button data-s="empty">Empty</button>
+  <button data-s="cancel">Cancel guide</button><button data-s="dispute">Dispute draft</button><button data-s="yours">Is this yours</button>
+  <button data-s="followup">7-day card</button><button data-s="ended">Session ended</button>
+</div>
+<main id="app"></main>
+<script>
+const fmt=n=>'₹'+n.toLocaleString('en-IN');
+const items=[
+ {id:'a',name:'Streaming service',raw:'UPI-AUTOPAY-NFLXSTRM-MANDATE',ch:'UPI AutoPay',fr:'monthly',y:2988,flag:['w','Price went up'],detail:'199.00 to 249.00 on 2026-11-05',sug:'Cancel'},
+ {id:'b',name:'Cloud storage',raw:'CARD SI GOOGLE *CLOUD 1.2',ch:'Card standing instruction',fr:'monthly',y:1560,flag:['d','Charged twice'],detail:'two debits on 2026-10-04 and 2026-10-19',sug:'Dispute'},
+ {id:'c',name:'Possibly Sarva Seva Ltd',raw:'NACH-SSLD-0045821',ch:'NACH / ECS',fr:'monthly',y:1200,flag:['w','We don’t recognise this'],ask:1,sug:'Dispute'},
+ {id:'d',name:'Gym membership',raw:'UPI-AUTOPAY-FITCLUB',ch:'UPI AutoPay',fr:'monthly',y:7188,flag:null,sug:''},
+];
+const st={s:'report',act:{},filter:'All',app:'',bank:'',copied:false,sheet:false,open:null,mark:false};
+const V={a:2988,b:1560,c:1200,d:7188};
+function saved(){let t=0,n=0;for(const k in st.act)if(st.act[k]==='Cancel'||st.act[k]==='Dispute'){t+=V[k];n++}return{t,n}}
+function card(i){const a=st.act[i.id]||'';
+ return `<div class="card ${i.ask?'ask':''}"><div class="row"><strong>${i.name}</strong><span class="total" style="font-size:18px">${fmt(i.y)}</span></div>
+ <div class="meta">Bank wrote: ${i.raw}</div><div class="meta">${i.ch} · ${i.fr}</div>
+ ${i.flag?`<span class="chip ${i.flag[0]}">${i.flag[0]=='d'?'⚠':'▲'} ${i.flag[1]}</span>`:''}
+ ${i.ask?`<div class="note i" style="margin-top:10px"><strong>Is this yours?</strong><div class="meta">We could not name this with confidence.</div></div>`:''}
+ <div class="meta" style="margin-top:8px">${i.sug?'Suggested: '+i.sug:'Choose what to do with this one.'}</div>
+ <div class="act" role="radiogroup" aria-label="Action for ${i.name}">${['Keep','Cancel','Dispute'].map(x=>`<button role="radio" aria-checked="${a===x}" data-a="${i.id}:${x}">${x}</button>`).join('')}</div>
+ <button class="lnk" data-open="${i.id}">See details</button></div>`}
+function report(){const sv=saved();
+ const list=items.filter(i=>st.filter=='All'||(st.filter=='Needs a look'?(i.flag||i.ask)&&!st.act[i.id]:!!st.act[i.id]));
+ return `<h1>Your recurring payments</h1><div class="total">${fmt(12936)} a year</div><div class="meta">${fmt(1078)} a month · 4 payments · 3 need a look</div>
+ <div class="fil">${['All','Needs a look','Decided'].map(f=>`<button class="${st.filter==f?'on':''}" data-f="${f}">${f}</button>`).join('')}</div>
+ ${list.map(card).join('')||'<p class="meta">Nothing here yet.</p>'}
+ <div class="card"><h2 style="margin-top:0">Anything missing?</h2><p>We only see what is in the statements you uploaded. Is a recurring payment missing from this list?</p>
+ <div class="pick" style="display:flex;flex-direction:column;gap:8px"><button>It’s on another account or bank</button><button>It’s a yearly payment</button><button>I’m not sure it was in these months</button><button>Nothing is missing</button></div></div>
+ <p class="meta">Nothing is saved after this session. <button class="lnk">Delete my data</button></p>
+ ${sv.n?`<div class="sav"><div><span>You marked ${sv.n} to stop: <strong>${fmt(sv.t)}</strong> a year</span><button class="btn">Review</button></div></div>`:''}`}
+function steps(){const apps=['Google Pay','PhonePe','Paytm','BHIM','Another app'];
+ return `<p class="meta">This payment runs through a UPI app. You stop it inside that app.</p>
+ <div class="pick" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">${apps.map(a=>`<button class="${st.app==a?'on':''}" data-app="${a}">${a}</button>`).join('')}</div>
+ <ol>${['Open '+(st.app||'the UPI app you used for this payment')+'.','Go to AutoPay or Mandates.','Find Streaming service in the list.','Open it and choose Revoke (stop).','Confirm with your UPI PIN.'].map((s,i)=>`<li>${s}<br><button class="lnk" data-fb="${i+1}">This step didn’t match</button></li>`).join('')}</ol>
+ <div class="note i">After you cancel, keep an eye on your next statement. We can remind you in 7 days.</div>
+ <label><input type="checkbox" checked> Remind me in 7 days on this device.</label><div class="meta">Kept on this device only. We never see it.</div>
+ <h2>Already cancelled? Tell us the date.</h2><input type="date" aria-label="Cancellation date"> <button class="btn s">Check for later debits</button>`}
+function dispute(){return `<div class="note i"><strong>The bank decides every dispute.</strong> This message only asks them to look. It is not legal advice.</div>
+ <p>Which bank holds this account?</p><div class="pick" style="display:flex;gap:8px;flex-wrap:wrap">${['HDFC Bank','SBI','ICICI Bank','Axis Bank','Union Bank of India'].map(b=>`<button class="${st.bank==b?'on':''}" data-bank="${b}">${b}</button>`).join('')}</div>
+ <h2>Your message</h2><textarea aria-label="Dispute message">To: ${st.bank||'[your bank]'} customer support / grievance cell
+Subject: Request to review 2 debits of ₹780 to Cloud storage
+
+Dear Sir or Madam,
+
+My account [your account number] shows these debits to "CARD SI GOOGLE *CLOUD 1.2":
+2026-10-04 · ₹780.00
+2026-10-19 · ₹780.00
+
+Two debits fell in one billing cycle. I ask you to review the second one.
+
+Please review these debits and tell me the result. Please stop any mandate for this payee.
+
+[your name]</textarea>
+ <div class="meta">Add your account number and name in the brackets. We never ask for them here.</div>
+ <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn" ${st.bank?'':'disabled'} data-copy>${st.copied?'Copied.':'Copy message'}</button><button class="btn s" ${st.bank?'':'disabled'}>Open ${st.bank||'bank'} grievance page ↗</button></div>
+ ${st.copied?'<div class="note o">Next: paste it into your bank’s complaint form or email.</div>':''}`}
+function detail(id,mode){const i=items.find(x=>x.id==id);
+ return `<button class="lnk" data-back>← Back to list</button><h1>${i.name}</h1><div class="meta">Bank wrote: ${i.raw}</div>
+ ${i.ask&&!mode?`<div class="note i"><strong>Is this yours?</strong><p>We could not name this with confidence. The bank wrote: ${i.raw}. It debits ₹1,200 monthly.</p><div class="act"><button data-yours="y">Yes, it’s mine</button><button data-yours="n">No, I don’t know it</button><button data-yours="u">Not sure</button></div></div>`:''}
+ <p>${i.id=='a'?'This charges you every month. The price went up by ₹50 in November.':'We have no plain-language note for this one.'}</p>
+ ${i.detail?`<span class="chip ${i.flag[0]}">${i.flag[1]}</span><p class="meta">${i.detail}</p>`:''}
+ <div class="act" role="radiogroup" aria-label="Action for ${i.name}">${['Keep','Cancel','Dispute'].map(x=>`<button role="radio" aria-checked="${mode==x}" data-m="${i.id}:${x}">${x}</button>`).join('')}</div>
+ <p><label><input type="checkbox" data-mark ${st.mark?'checked':''}> I don’t use this</label><br><span class="meta">We will flag it as maybe unused.</span></p>
+ ${mode=='Cancel'?'<h2>How to stop '+i.name+'</h2>'+steps():mode=='Dispute'?'<h2>Dispute draft</h2>'+dispute():''}`}
+function sheet(){return `<div class="card" style="position:fixed;left:8px;right:8px;bottom:8px;max-width:36rem;margin:auto;z-index:9" role="dialog" aria-label="Step feedback"><strong>What went wrong with step ${st.sheet}?</strong>
+ ${['My app looks different','I could not find this option','The step is wrong','Something else'].map(o=>`<div><label style="display:block;min-height:44px"><input type="radio" name="fb"> ${o}</label></div>`).join('')}<button class="btn" data-sendfb>Send</button> <button class="btn s" data-closefb>Close</button></div>`}
+const fixed={cancel:['a','Cancel'],dispute:['b','Dispute'],yours:['c','']};
+function render(){let h='';const s=st.s;
+ if(s=='loading')h='<h1>Your recurring payments</h1><p class="meta">Reading your statements… this can take up to 30 seconds.</p><div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+ else if(s=='empty')h='<h1>We found no recurring payments.</h1><p>That can mean none exist, or that the statement covers too few months.</p><button class="btn">Upload another statement</button><div class="card"><h2 style="margin-top:0">Anything missing?</h2><p>Is a recurring payment missing?</p></div>';
+ else if(s=='ended')h='<h1>Your session ended.</h1><p>For your privacy we delete statements after 30 minutes of no use, or when you close the tab. Your Keep, Cancel and Dispute choices are gone too.</p><button class="btn">Start again</button>';
+ else if(s=='followup')h='<div class="card"><strong>Did cancelling Streaming service work?</strong><p class="meta">You marked it to stop on 1 Dec 2026.</p><div class="act"><button>Yes, it stopped</button><button>No, I was charged again</button><button>I haven’t cancelled yet</button></div><p class="meta">Kept on this device only. We never see it.</p><button class="lnk">Clear all reminders</button></div><h1>Upload your statements</h1><p class="meta">(existing upload page)</p>';
+ else if(fixed[s]){const[id,def]=fixed[s];h=detail(id,st.act[id]??def)}
+ else h=st.open?detail(st.open,st.act[st.open]||''):report();
+ document.getElementById('app').innerHTML=h+(st.sheet?sheet():'');}
+document.addEventListener('click',e=>{const t=e.target.closest('button,input');if(!t)return;const d=t.dataset;
+ if(t.closest('.bar')){st.s=d.s;st.open=null;document.querySelectorAll('.bar button').forEach(b=>b.classList.toggle('on',b===t));}
+ else if(d.a){const[i,x]=d.a.split(':');st.act[i]=st.act[i]===x?'':x}
+ else if(d.m){const[i,x]=d.m.split(':');st.act[i]=x}
+ else if(d.f)st.filter=d.f;else if(d.open)st.open=d.open;else if('back' in d){st.open=null;st.s='report'}
+ else if(d.app)st.app=d.app;else if(d.bank)st.bank=d.bank;else if('copy' in d)st.copied=true;
+ else if(d.fb)st.sheet=d.fb;else if('closefb' in d||'sendfb' in d)st.sheet=false;
+ else if('mark' in d)st.mark=t.checked;
+ else if(d.yours==='n'){st.act.c='Dispute';st.s='report';st.open='c'}
+ else return;render()});
+render();
+</script>
+</body>
+</html>
