@@ -61,3 +61,4 @@ Verify: With an API key set, upload the synthetic statement, fetch recurring ite
 - Decision: 2026-12-09 — Claude is called only from this story; tests use a fake client so the default run needs no key.
 - Open question: Which person rates explanations (OKR-7, two reviewers) and when; the harness only collects them.
 - Risk is high because masking failures leak account details; the builder adds one check beyond the criteria: a scan of every captured request for the fixture's account number, holder name and UPI IDs.
+- Decision: 2026-12-09 — The Claude calls can run on the user's claude.ai subscription through the Claude Code CLI (`CLAUDE_BACKEND=cli`, after `claude auth login`) for local runs and the eval. A deployed service for other users still needs an API key.

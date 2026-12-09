@@ -207,3 +207,27 @@ def test_requests_in_production_path_hold_no_holder_or_handle(tmp_path):  # INV-
     handles = set(re.findall(r"[\w.]+@[A-Za-z]+", (GOLDEN / "statement.csv").read_text()))
     assert handles and not any(h in text for h in handles) and "@" not in text.split("\n", 1)[1]
     assert LABELS["account_holder"] not in text and LABELS["account_number"][-4:] not in text
+
+
+def test_cli_client_sends_the_prompt_on_stdin_with_no_tools_and_no_settings(monkeypatch):  # subscription backend
+    import subprocess
+    from autopay.enrich import ClaudeCliClient
+    seen = {}
+
+    def run(cmd, **kw):
+        seen.update(cmd=cmd, **kw)
+        return subprocess.CompletedProcess(cmd, 0, stdout="[]", stderr="")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    assert ClaudeCliClient().complete("masked prompt", 20) == "[]"
+    assert seen["input"] == "masked prompt" and seen["cmd"][:2] == ["claude", "-p"]
+    assert "--tools" in seen["cmd"] and seen["cmd"][seen["cmd"].index("--tools") + 1] == ""
+    assert seen["cmd"][seen["cmd"].index("--setting-sources") + 1] == ""
+
+
+def test_cli_failure_falls_back_to_the_raw_narration(monkeypatch):  # E03-REQ-17
+    import subprocess
+    from autopay.enrich import ClaudeCliClient
+    monkeypatch.setattr(subprocess, "run", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 1, stdout="", stderr="Not logged in"))
+    out = enrich(items(2), ClaudeCliClient(), ())
+    assert all(i.merchant_confidence == "low" and i.is_this_yours for i in out)

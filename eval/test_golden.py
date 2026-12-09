@@ -38,10 +38,12 @@ def test_detection_gate_overall():  # E03-REQ-09
 
 
 def _client():
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        pytest.skip("set ANTHROPIC_API_KEY to call Claude")
-    from autopay.enrich import AnthropicClient
-    return AnthropicClient()
+    from autopay.enrich import AnthropicClient, ClaudeCliClient
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        return AnthropicClient()
+    if os.environ.get("CLAUDE_BACKEND") == "cli":  # claude.ai subscription through the Claude Code CLI
+        return ClaudeCliClient()
+    pytest.skip("set ANTHROPIC_API_KEY, or CLAUDE_BACKEND=cli after `claude auth login`")
 
 
 @pytest.fixture(scope="module")

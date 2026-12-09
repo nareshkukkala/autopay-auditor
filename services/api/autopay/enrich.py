@@ -6,6 +6,8 @@ so the report never blocks on the Claude API.
 import json
 import os
 import re
+import subprocess
+import tempfile
 from typing import Literal, Protocol
 
 from pydantic import BaseModel, ValidationError
@@ -41,6 +43,28 @@ class AnthropicClient:
     def complete(self, prompt: str, timeout: float) -> str:
         r = self._c.messages.create(model=self._model, max_tokens=4096, timeout=timeout, messages=[{"role": "user", "content": prompt}])
         return "".join(b.text for b in r.content if b.type == "text")
+
+
+class ClaudeCliClient:
+    """Uses the user's claude.ai subscription through the Claude Code CLI (`claude -p`), for local runs and the eval.
+
+    Not for a deployed app: a subscription belongs to one person, so a service for other users needs an API key.
+    Log in first with `claude auth login`. The call loads no settings, tools, skills, MCP servers or project files,
+    and gets only the masked prompt on stdin."""
+
+    def __init__(self, model: str | None = None):
+        self._model = model or os.environ.get("CLAUDE_CLI_MODEL", "haiku")
+
+    def complete(self, prompt: str, timeout: float) -> str:
+        r = subprocess.run(
+            ["claude", "-p", "--tools", "", "--no-session-persistence", "--setting-sources", "", "--disable-slash-commands",
+             "--strict-mcp-config", "--model", self._model, "--output-format", "text"],
+            input=prompt, capture_output=True, text=True, cwd=tempfile.gettempdir(),
+            timeout=max(timeout, 90),  # shortcut: the CLI starts slowly, so it gets a longer limit than the API; revisit if it is ever served
+        )
+        if r.returncode != 0 or not r.stdout.strip():
+            raise RuntimeError("claude CLI failed")  # no output is logged: it could echo the prompt
+        return r.stdout
 
 
 class Entry(BaseModel):

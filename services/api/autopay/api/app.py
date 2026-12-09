@@ -14,7 +14,7 @@ from starlette.formparsers import MultiPartParser
 from autopay.api import consent
 from autopay.api.sessions import MAX_FILES, SessionStore
 from autopay.detect import detect, totals
-from autopay.enrich import AnthropicClient, Client, enrich
+from autopay.enrich import AnthropicClient, ClaudeCliClient, Client, enrich
 from autopay.ingest import UnreadableStatement, UnsupportedFormat, holder_name, parse
 from autopay.models import Transaction
 
@@ -38,6 +38,8 @@ def create_app(store: SessionStore | None = None, consent_log: Path | None = Non
     enrich_lock = threading.Lock()  # the route runs in a threadpool; the Claude request budget is shared state
     if claude is None and os.getenv("ANTHROPIC_API_KEY"):  # no key: items take the raw-narration fallback
         claude = AnthropicClient()
+    elif claude is None and os.getenv("CLAUDE_BACKEND") == "cli":  # local use on a claude.ai subscription
+        claude = ClaudeCliClient()
     if origin := os.getenv("ALLOWED_ORIGIN"):
         app.add_middleware(CORSMiddleware, allow_origins=[origin], allow_methods=["*"], allow_headers=["*"])
 
