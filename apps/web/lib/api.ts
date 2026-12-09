@@ -27,6 +27,12 @@ export async function uploadStatement(sessionId: string, name: string, bytes: Ui
   return r.json();
 }
 
+export async function getTransactionCount(sessionId: string): Promise<number> {
+  const r = await fetch(`${BASE}/sessions/${sessionId}`);
+  if (!r.ok) return fail(r);
+  return (await r.json()).transactions;
+}
+
 export async function deleteSession(sessionId: string): Promise<void> {
   const r = await fetch(`${BASE}/sessions/${sessionId}`, { method: "DELETE" });
   if (!r.ok && r.status !== 404) await fail(r);
@@ -35,4 +41,46 @@ export async function deleteSession(sessionId: string): Promise<void> {
 /** Best-effort delete when the tab closes, so a reload cannot orphan statement data in server memory. */
 export function deleteOnLeave(sessionId: string): void {
   fetch(`${BASE}/sessions/${sessionId}`, { method: "DELETE", keepalive: true }).catch(() => {});
+}
+
+export type Flag = { type: string; detail: string };
+export type ActionName = "keep" | "cancel" | "dispute";
+export type Item = {
+  id: string;
+  merchant: string;
+  raw_narration: string;
+  category: string | null;
+  channel: string;
+  frequency: string;
+  amounts: { date: string; amount: string }[];
+  monthly_cost: string;
+  yearly_cost: string;
+  flags: Flag[];
+  merchant_confidence: string | null;
+  explanation: string | null;
+  is_this_yours: boolean;
+  unused: boolean;
+  action: ActionName | null;
+};
+/** Every number here comes from the API as a string; the browser never adds or rounds money (AD-11, INV-3). */
+export type Report = { items: Item[]; total_monthly_cost: string; total_yearly_cost: string; savings_yearly: string };
+
+export async function getReport(sessionId: string): Promise<Report> {
+  const r = await fetch(`${BASE}/sessions/${sessionId}/recurring`);
+  if (!r.ok) return fail(r);
+  return r.json();
+}
+
+async function post(path: string, body: unknown): Promise<Report> {
+  const r = await fetch(`${BASE}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) return fail(r);
+  return r.json();
+}
+
+export const setAction = (sid: string, id: string, action: ActionName | null) => post(`/sessions/${sid}/items/${id}/action`, { action });
+export const setUnused = (sid: string, id: string, unused: boolean) => post(`/sessions/${sid}/items/${id}/unused`, { unused });
+
+/** Count-only event; failures are ignored because a missed count must never block the user. */
+export function sendEvent(event: string, fields: Record<string, string | number> = {}): void {
+  fetch(`${BASE}/events`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ event, ...fields }), keepalive: true }).catch(() => {});
 }

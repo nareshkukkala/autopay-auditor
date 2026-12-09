@@ -39,5 +39,6 @@ class RecurringItem(BaseModel):
     merchant_confidence: str | None = None
     explanation: str | None = None
     is_this_yours: bool = False
+    unused: bool = False  # the user's own mark, apart from the code's possibly_unused flag (E04-REQ-08)
     action: ActionName | None = None  # the user's choice, from the Session; never cached with the item
     enriched: bool = Field(default=False, exclude=True)  # True when Claude answered; fallbacks are not cached

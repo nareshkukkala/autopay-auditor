@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ApiError, createSession, deleteOnLeave, deleteSession, uploadStatement } from "@/lib/api";
+import Link from "next/link";
+import { ApiError, createSession, deleteSession, getTransactionCount, uploadStatement } from "@/lib/api";
+import { useSession } from "./session";
 import { decrypt, isEncrypted, WrongPassword } from "@/lib/unlock";
 
 type Row = { id: number; name: string; status: "parsing" | "needs password" | "done" | "error"; detail?: string };
 type Pending = { rowId: number; file: File; bytes: Uint8Array; gen: number };
 
 export default function Page() {
-  const [sessionId, setSessionId] = useState<string | null>(null);
+  const { sessionId, setSessionId, report } = useSession();
   const [rows, setRows] = useState<Row[]>([]);
   const [pending, setPending] = useState<Pending | null>(null);
   const [passwordError, setPasswordError] = useState("");
@@ -18,18 +20,13 @@ export default function Page() {
   const nextId = useRef(1);
   const gen = useRef(0); // bumped on delete so an old upload loop cannot touch a new session
   const total = useRef(0); // the API returns the session's running total; the per-file count is the difference
-  const live = useRef<string | null>(null);
-
-  useEffect(() => {
-    live.current = sessionId;
-  }, [sessionId]);
-  useEffect(() => {
-    const leave = () => live.current && deleteOnLeave(live.current);
-    window.addEventListener("pagehide", leave);
-    return () => window.removeEventListener("pagehide", leave);
-  }, []);
 
   const setRow = (id: number, row: Partial<Row>) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...row } : r)));
+
+  useEffect(() => {
+    // Coming back for another statement: start the per-file count from what the Session already holds.
+    if (sessionId && total.current === 0) getTransactionCount(sessionId).then((n) => { total.current = n; }).catch(() => {});
+  }, [sessionId]);
 
   async function accept() {
     setMessage("");
@@ -192,6 +189,9 @@ export default function Page() {
               ))}
             </ul>
           </section>
+          {(rows.some((r) => r.status === "done") || report) && !busy && !pending && (
+            <p><Link className="button" href="/report">See your report</Link></p>
+          )}
           <button className="secondary" onClick={wipe}>Delete my data</button>
           <p role="status" aria-live="polite">{message}</p>
         </>

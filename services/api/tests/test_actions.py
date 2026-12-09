@@ -182,3 +182,13 @@ def test_events_refuse_unknown_names_fields_and_free_text(ctx, caplog, body):
 def test_bodies_are_strict(ctx, what, body):  # matrix: bad date 422
     client, sid, items = ctx
     assert post(client, sid, next(iter(items.values())), what, body).status_code == 422
+
+
+def test_items_report_the_users_own_unused_mark(ctx):  # the web checkbox follows this, not the flag
+    client, sid, items = ctx
+    gym = items["IRONPEAK GYM"]  # code already flags it possibly_unused
+    assert gym["unused"] is False
+    r = post(client, sid, gym, "unused", {"unused": True}).json()
+    assert next(i for i in r["items"] if i["id"] == gym["id"])["unused"] is True
+    r = post(client, sid, gym, "unused", {"unused": False}).json()
+    assert next(i for i in r["items"] if i["id"] == gym["id"])["unused"] is False

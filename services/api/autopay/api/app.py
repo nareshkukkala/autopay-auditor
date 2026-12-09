@@ -164,7 +164,7 @@ def create_app(store: SessionStore | None = None, consent_log: Path | None = Non
             flags.append({"type": "possibly_unused", "detail": "you marked this as not used"})
         if (d := s.cancelled.get(item.id)):
             flags += charged_after(item, d)
-        return item.model_copy(update={"flags": flags, "action": s.actions.get(item.id)})
+        return item.model_copy(update={"flags": flags, "action": s.actions.get(item.id), "unused": item.id in s.unused})
 
     def _known_item(session_id: str, item_id: str):
         s = store.get(session_id)

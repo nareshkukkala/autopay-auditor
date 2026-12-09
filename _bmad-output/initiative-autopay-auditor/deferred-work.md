@@ -31,3 +31,7 @@
 - source_plan: story-the-api-stores-an-action-per-item-and-returns-savings-with-u-plan.md
   summary: The count-only event lines carry no report key, so OKR-8 (median yearly rupees per report) and OKR-10 (share of reports with a Cancel or Dispute) cannot be derived from them alone.
   evidence: Review of story 4.1; the log forbids a session id. Needs a rule such as the last `action_value_marked` per report, or a report-end line, before launch measurement. `/events` also has no rate limit.
+
+- source_plan: story-a-user-reads-the-report-and-marks-keep-cancel-or-dispute-plan.md
+  summary: The report filter and scroll position reset when the user returns from Item detail (focus returns to the card).
+  evidence: Review of story 4.2. Back is a fresh navigation to /report; keeping the filter in the Session context and restoring scroll would fix it. Also cosmetic: dim the savings bar while a save is in flight, show the Got it notice after Yes, place the mark-unused error under the field.
