@@ -26,6 +26,22 @@ class UnreadableStatement(Exception):
     """A plugin matched the file but could not read every row."""
 
 
+def holder_name(data: bytes) -> str | None:
+    """Account holder from a PDF header ("Account Holder: NAME"), so the masker can hide it (AD-6). CSV exports carry none."""
+    import io
+    import re
+
+    import pdfplumber
+    if not data.startswith(b"%PDF"):
+        return None
+    try:
+        with pdfplumber.open(io.BytesIO(data)) as pdf:
+            m = re.search(r"Account Holder:\s*(.+)", pdf.pages[0].extract_text() or "")
+    except Exception:
+        return None
+    return m.group(1).strip() if m else None
+
+
 def parse(data: bytes) -> list[Transaction]:
     for detect, parse_fn in PLUGINS:
         try:

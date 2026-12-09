@@ -1,6 +1,7 @@
 """FastAPI app: consent, upload, delete (AD-2, AD-3, AD-8)."""
 import logging
 import os
+import threading
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -13,7 +14,8 @@ from starlette.formparsers import MultiPartParser
 from autopay.api import consent
 from autopay.api.sessions import MAX_FILES, SessionStore
 from autopay.detect import detect, totals
-from autopay.ingest import UnreadableStatement, UnsupportedFormat, parse
+from autopay.enrich import AnthropicClient, Client, enrich
+from autopay.ingest import UnreadableStatement, UnsupportedFormat, holder_name, parse
 from autopay.models import Transaction
 
 MAX_BYTES = 10 * 1024 * 1024
@@ -27,12 +29,15 @@ class ApiError(Exception):
         self.status, self.code, self.message = status, code, message
 
 
-def create_app(store: SessionStore | None = None, consent_log: Path | None = None) -> FastAPI:
+def create_app(store: SessionStore | None = None, consent_log: Path | None = None, claude: Client | None = None) -> FastAPI:
     app = FastAPI(title="AutoPay Auditor API")
     store = store or SessionStore(int(os.getenv("SESSION_IDLE_MINUTES", "30")))
     consent_log = consent_log or Path(os.getenv("CONSENT_LOG_PATH", "consent.jsonl"))
     retention = int(os.getenv("CONSENT_RETENTION_DAYS", "30"))
     app.state.store = store
+    enrich_lock = threading.Lock()  # the route runs in a threadpool; the Claude request budget is shared state
+    if claude is None and os.getenv("ANTHROPIC_API_KEY"):  # no key: items take the raw-narration fallback
+        claude = AnthropicClient()
     if origin := os.getenv("ALLOWED_ORIGIN"):
         app.add_middleware(CORSMiddleware, allow_origins=[origin], allow_methods=["*"], allow_headers=["*"])
 
@@ -67,10 +72,13 @@ def create_app(store: SessionStore | None = None, consent_log: Path | None = Non
         if s.files + len(files) > MAX_FILES:
             raise ApiError(413, "upload_limit", "A session holds at most 12 files.")
         added: list[Transaction] = []
+        holders: set[str] = set()
         for f in files:
             data = await f.read()
             if len(data) > MAX_BYTES:
                 raise ApiError(413, "upload_limit", "A file may be at most 10 MB.")
+            if h := holder_name(data):
+                holders.add(h)
             try:
                 added += parse(data)
             except UnsupportedFormat:
@@ -79,6 +87,8 @@ def create_app(store: SessionStore | None = None, consent_log: Path | None = Non
                 raise ApiError(422, "unreadable_statement", "A row in this statement could not be read.")
         s.files += len(files)
         s.transactions += added
+        s.holders |= holders
+        s.enriched.clear()  # new rows can change the items
         log.info("parsed session=%s transactions=%d", s.id, len(s.transactions))  # counts only (OKR-9)
         return {"transactions": [t.model_dump(mode="json") for t in s.transactions]}
 
@@ -100,7 +110,19 @@ def create_app(store: SessionStore | None = None, consent_log: Path | None = Non
         s = store.get(session_id)
         if s is None:
             raise ApiError(404, "session_not_found", "No such session.")
-        items = detect(s.transactions)
+        with enrich_lock:
+            return _recurring(s)
+
+    def _recurring(s):
+        found = detect(s.transactions)
+        keys = [(i.merchant, i.channel) for i in found]
+        todo = [(k, i) for k, i in zip(keys, found) if k not in s.enriched]
+        fresh = {}
+        if todo:  # AD-5: detect -> mask -> enrich -> report; enrich masks inside and shares the Session's request budget
+            fresh = {k: e for (k, _), e in zip(todo, enrich([i for _, i in todo], claude, tuple(s.holders), s.claude_budget))}
+            s.enriched.update({k: e for k, e in fresh.items() if e.enriched})  # a failed request is retried next fetch while budget remains
+            log.info("enrich session=%s claude_requests_left=%d", s.id, s.claude_budget[0])  # counts only
+        items = [s.enriched.get(k) or fresh[k] for k in keys]
         return {"items": [i.model_dump(mode="json") for i in items], **totals(items)}
 
     return app

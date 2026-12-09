@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from autopay.models import Transaction
 
 MAX_FILES = 12
+MAX_CLAUDE_CALLS = 5
 
 
 @dataclass
@@ -15,6 +16,9 @@ class Session:
     last_seen: float
     files: int = 0
     transactions: list[Transaction] = field(default_factory=list)
+    holders: set[str] = field(default_factory=set)  # account holder names from PDF headers, for the masker
+    claude_budget: list[int] = field(default_factory=lambda: [MAX_CLAUDE_CALLS])  # requests left (spine spend breaker)
+    enriched: dict = field(default_factory=dict)  # (merchant, channel) -> item; cleared when transactions change
 
 
 class SessionStore:

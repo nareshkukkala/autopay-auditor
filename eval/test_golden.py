@@ -1,3 +1,4 @@
+import os
 import warnings
 
 import pytest
@@ -36,11 +37,32 @@ def test_detection_gate_overall():  # E03-REQ-09
     assert not [f for f in harness.detection_gate(list(DETECTIONS.values()), THRESHOLDS) if "overall" in f]
 
 
-@pytest.mark.llm
-def test_okr5_merchant_naming():  # E01-REQ-10
-    pytest.skip("pending: needs the enrich module (E03)")
+def _client():
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        pytest.skip("set ANTHROPIC_API_KEY to call Claude")
+    from autopay.enrich import AnthropicClient
+    return AnthropicClient()
+
+
+@pytest.fixture(scope="module")
+def naming():
+    client = _client()
+    return [harness.grade_naming(harness.GOLDEN / f, client) for f in ("hdfc", "sbi")]  # two folders keep the paid run small
 
 
 @pytest.mark.llm
-def test_okr7_explanation_rating():  # E01-REQ-10
-    pytest.skip("pending: needs the enrich module (E03)")
+def test_okr5_merchant_naming(naming):  # E03-REQ-20
+    score = sum(n.named for n in naming) / sum(n.items for n in naming)
+    assert score >= THRESHOLDS["okr5"]["passable"], f"OKR-5 {score:.2%}"
+
+
+@pytest.mark.llm
+def test_okr6_unrecognised_is_raised(naming):  # E03-REQ-18, OKR-6
+    assert all(n.unrecognised_ok == n.unrecognised for n in naming)
+    assert sum(n.flag_ok for n in naming) / sum(n.flag_total for n in naming) >= THRESHOLDS["okr6"]["passable"]
+
+
+@pytest.mark.llm
+def test_okr7_explanations_are_collected_for_reviewers(naming):  # E03-REQ-21
+    path = harness.write_explanations(naming, harness.ROOT / "out" / "explanations.md")
+    assert path.read_text().count("\n- ") >= sum(n.items for n in naming) - len(naming)

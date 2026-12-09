@@ -11,12 +11,13 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent / "services" / "api"))
 
 from autopay.detect import detect  # noqa: E402
+from autopay.enrich import enrich  # noqa: E402
 from autopay.ingest import UnreadableStatement, UnsupportedFormat, parse  # noqa: E402
 
 GOLDEN = ROOT / "golden"
 FILES = ("statement.pdf", "statement.csv")
 PENDING = {  # metrics that need a detector or Claude; printed as pending until E03 stories land
-    "okr5": "detector + llm", "okr7": "detector + llm",
+    "okr5": "run with -m llm and ANTHROPIC_API_KEY", "okr7": "run with -m llm, then two reviewers rate",
 }
 
 
@@ -177,6 +178,51 @@ def gate(scores: list[Score], thresholds: dict, detections: list["Detection"] | 
 
 def band(value: float, bands: dict) -> str:
     return "fail" if value < bands["passable"] else "warn" if value < bands["good"] else "ok"
+
+
+@dataclass
+class Naming:
+    """OKR-5 merchant naming and the `unrecognised` part of OKR-6, from a Claude run (llm marker)."""
+    folder: str
+    named: int = 0
+    items: int = 0
+    unrecognised_ok: int = 0
+    unrecognised: int = 0
+    flag_ok: int = 0
+    flag_total: int = 0
+    explanations: list[str] | None = None
+
+    @property
+    def naming(self) -> float:
+        return self.named / self.items if self.items else 0.0
+
+
+def grade_naming(folder: Path, client, parser: Callable[[bytes], list] = parse) -> Naming:
+    """Enrich the labelled items of one folder. Proxy for OKR-5: the labels hold no readable name, so a name counts when it
+    contains the label merchant's first word; a label flagged `unrecognised` counts when the item comes back low confidence."""
+    labels = json.loads((folder / "labels.json").read_text())
+    want = {r["merchant"]: r for r in labels["recurring"]}
+    raw = [i for i in detect(parser((folder / "statement.pdf").read_bytes())) if i.merchant in want]
+    out = Naming(folder.name, explanations=[])
+    for before, after in zip(raw, enrich(raw, client, (labels["account_holder"],))):
+        flagged = any(f["type"] == "unrecognised" for f in want[before.merchant]["flags"])
+        out.unrecognised += flagged
+        out.flag_total += 1
+        out.flag_ok += after.is_this_yours == flagged  # OKR-6: asked exactly when the label says so
+        if flagged:
+            out.unrecognised_ok += after.is_this_yours
+        else:  # OKR-5 counts named items only, so the cryptic one cannot inflate it
+            out.items += 1
+            out.named += before.merchant.split()[0].lower() in after.merchant.lower() and not after.is_this_yours
+        out.explanations.append(f"- {after.merchant} ({after.merchant_confidence}): {after.explanation}")
+    return out
+
+
+def write_explanations(results: list[Naming], path: Path) -> Path:
+    """OKR-7: two reviewers rate these 1-5; the harness only collects them (E03-REQ-21)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(f"## {n.folder}\n" + "\n".join(n.explanations or []) + "\n" for n in results))
+    return path
 
 
 def table(scores: list[Score], thresholds: dict, detections: list[Detection] | None = None) -> list[str]:

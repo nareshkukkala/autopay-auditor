@@ -172,3 +172,37 @@ def test_extra_flag_fails_okr6():  # E03-REQ-13
     bogus = [{"type": "duplicate", "detail": "x"}]
     d = harness.grade_detection(HDFC, detector=lambda tx: [i.model_copy(update={"flags": bogus}) for i in harness.detect(tx)])
     assert d.flag < T["okr6"]["passable"]
+
+
+MERCHANTS = [r["merchant"] for r in json.loads((HDFC / "labels.json").read_text())["recurring"]]
+
+
+class _Namer:
+    """Fake Claude: names each item after its narration's merchant, and says low confidence for the cryptic one."""
+
+    def complete(self, prompt, timeout):
+        rows = json.loads(prompt[prompt.index("["):])
+        out = []
+        for r in rows:
+            cryptic = "XYZPAY" in r["narration"]
+            name = next((m.title() for m in MERCHANTS if m in r["narration"]), "Unknown")
+            out.append({"id": r["id"], "merchant": name, "category": "other", "explanation": "A repeating charge.", "merchant_confidence": "low" if cryptic else "high"})
+        return json.dumps(out)
+
+
+def test_naming_score_and_unrecognised_with_a_fake_client():  # E03-REQ-20, OKR-5 logic without a key
+    n = harness.grade_naming(HDFC, _Namer())
+    assert n.items == 8 and n.flag_ok == n.flag_total == 9 and n.unrecognised == 1 and n.unrecognised_ok == 1 and n.naming >= 0.8
+
+
+def test_wrong_names_fail_okr5():  # E03-REQ-20
+    class Wrong(_Namer):
+        def complete(self, prompt, timeout):
+            return json.dumps([{**e, "merchant": "Acme"} for e in json.loads(super().complete(prompt, timeout))])
+
+    assert harness.grade_naming(HDFC, Wrong()).naming < T["okr5"]["passable"]
+
+
+def test_explanations_file_is_written_for_reviewers(tmp_path):  # E03-REQ-21
+    path = harness.write_explanations([harness.grade_naming(HDFC, _Namer())], tmp_path / "e.md")
+    assert path.read_text().startswith("## hdfc") and "A repeating charge." in path.read_text()

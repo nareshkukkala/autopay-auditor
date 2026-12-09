@@ -88,7 +88,7 @@ def test_recurring_endpoint_matches_labels(client):  # E03-REQ-08
     first = body["items"][0]
     assert isinstance(first["yearly_cost"], str) and first["yearly_cost"].count(".") == 1
     assert Decimal(body["total_yearly_cost"]) == sum(Decimal(i["yearly_cost"]) for i in body["items"])
-    assert first["category"] is None and first["explanation"] is None
+    assert first["category"] is None and first["merchant_confidence"] == "low"  # no Claude client in tests: raw-narration fallback
 
 
 def test_recurring_unknown_session_404(client):  # E03-REQ-08

@@ -20,3 +20,10 @@
 - source_plan: `_bmad-output/initiative-autopay-auditor/tickets/epic-recurring-detection/tickets/story-deterministic-flags-price-increase-duplicate-and-possibly-un-plan.md`
   summary: possibly_unused is missed when only two or three debits surround a long gap, because the cycle is inferred from all gaps.
   evidence: debits Jan, Feb, Jun give a median gap of 75 days, read as quarterly, so the 120-day gap is under 2.5 cycles; settle by inferring the cycle from the shortest regular gaps once real statements show how often this happens.
+
+- source_plan: `_bmad-output/initiative-autopay-auditor/tickets/epic-recurring-detection/tickets/story-masked-narrations-get-claude-names-categories-and-explanatio-plan.md`
+  summary: CSV-only sessions send no account holder name to the masker because CSV exports carry no header.
+  evidence: `holder_name` reads only the PDF header; a holder name printed inside a CSV narration is still masked only if a PDF from the same account was uploaded. Settle with real CSV exports.
+- source_plan: `_bmad-output/initiative-autopay-auditor/tickets/epic-recurring-detection/tickets/story-masked-narrations-get-claude-names-categories-and-explanatio-plan.md`
+  summary: The Claude path has never run against the real API; OKR-5 and OKR-7 are unmeasured.
+  evidence: the three `llm` tests skip without `ANTHROPIC_API_KEY`; the naming score is a first-word proxy, and OKR-7 needs two reviewers to rate `eval/out/explanations.md`. A person supplies the key and the raters.

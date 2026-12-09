@@ -2,7 +2,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Annotated
 
-from pydantic import BaseModel, PlainSerializer
+from pydantic import BaseModel, Field, PlainSerializer
 
 # AD-4: amounts are Decimal in memory and 2-dp strings in JSON.
 Money = Annotated[Decimal, PlainSerializer(lambda v: f"{v:.2f}", return_type=str, when_used="json")]
@@ -34,3 +34,5 @@ class RecurringItem(BaseModel):
     flags: list[dict] = []
     merchant_confidence: str | None = None
     explanation: str | None = None
+    is_this_yours: bool = False
+    enriched: bool = Field(default=False, exclude=True)  # True when Claude answered; fallbacks are not cached
