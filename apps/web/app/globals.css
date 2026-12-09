@@ -1,0 +1,12 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1a1a1a; background: #fafafa; }
+main { max-width: 36rem; margin: 0 auto; padding: 1rem; }
+h1 { font-size: 1.5rem; }
+section { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+button, input[type=password] { font: inherit; padding: 0.6rem 0.8rem; border-radius: 6px; border: 1px solid #888; }
+button { background: #1a56db; color: #fff; border-color: #1a56db; cursor: pointer; min-height: 44px; }
+button.secondary { background: #fff; color: #1a1a1a; border-color: #888; }
+input[type=password] { width: 100%; margin: 0.5rem 0; }
+ul { list-style: none; padding: 0; }
+li { padding: 0.4rem 0; border-bottom: 1px solid #eee; word-break: break-all; }
+.error { color: #b00020; }

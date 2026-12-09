@@ -12,3 +12,7 @@
 - source_plan: `_bmad-output/initiative-autopay-auditor/tickets/epic-statement-ingestion/tickets/story-all-five-launch-banks-parse-at-good-accuracy-plan.md`
   summary: Harden bank parsers for real statements: tolerant CSV headers and short rows, locale-independent month names, reject rows with no amount, reject values with more than 2 decimals instead of rounding.
   evidence: Synthetic goldens are clean; reviewer found these gaps by reading `_table.py` and `hdfc.py`. Settle with the real anonymised statements (OQ-1).
+
+- source_plan: `_bmad-output/initiative-autopay-auditor/tickets/epic-statement-ingestion/tickets/story-user-unlocks-and-uploads-a-password-protected-statement-in-t-plan.md`
+  summary: Web polish: release each qpdf wasm module after use, pre-check the 12-file and 10 MB limits in the browser, add a 375 px layout test, make e2e ports configurable for CI.
+  evidence: Quick review found a module-per-decrypt memory leak and untested limits and layout; none breaks a requirement today.

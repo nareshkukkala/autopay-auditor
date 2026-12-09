@@ -1,0 +1,23 @@
+/** Browser-only PDF unlock (INV-1): the password goes to qpdf-wasm in this page and nowhere else. */
+import createModule from "@neslinesli93/qpdf-wasm";
+
+export function isEncrypted(bytes: Uint8Array): boolean {
+  // /Encrypt sits in the trailer or an xref stream dictionary, whose position varies (linearized files put it first)
+  return new TextDecoder("latin1").decode(bytes).includes("/Encrypt");
+}
+
+export class WrongPassword extends Error {}
+
+export async function decrypt(bytes: Uint8Array, password: string): Promise<Uint8Array> {
+  const qpdf = await createModule({ locateFile: () => "/qpdf.wasm", noInitialRun: true } as never);
+  // the typings omit writeFile, which the Emscripten FS provides
+  const fs = qpdf.FS as unknown as { writeFile(p: string, d: Uint8Array): void; readFile(p: string): Uint8Array };
+  fs.writeFile("/input.pdf", bytes);
+  const code = qpdf.callMain([`--password=${password}`, "--decrypt", "/input.pdf", "/output.pdf"]);
+  if (code !== 0 && code !== 3) throw new WrongPassword(); // 3 = finished with warnings
+  try {
+    return fs.readFile("/output.pdf");
+  } catch {
+    throw new WrongPassword();
+  }
+}
