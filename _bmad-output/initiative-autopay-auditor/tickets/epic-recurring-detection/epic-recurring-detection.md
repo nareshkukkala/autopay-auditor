@@ -107,3 +107,4 @@ Users get a complete, exact list of recurring debits they can understand, with r
 - Decision: 2026-12-09 — Claude is called only from S3; S1 and S2 are code only so the release gate can run without an API key.
 - Parked: OKR-8 and OKR-10 are product metrics measured when users act on items (E04); E03 only supplies the yearly cost they sum.
 - Parked: LLM fallback parser for unknown layouts (E02 Notes).
+- Source conflict: E03-REQ-10 says the latest amount versus the previous cycle, but the golden label flags the November rise although December repeats 249. Story 3.2 flags a rise wherever it occurred. Correct the wording through spec.md or change the label.

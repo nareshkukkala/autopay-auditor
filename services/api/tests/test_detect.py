@@ -111,3 +111,54 @@ def test_every_bank_matches_labels_exactly(bank):  # E03-REQ-01..06, one-off abs
 def test_empty_session_has_no_items_and_zero_totals(client):  # E03-REQ-08
     sid = client.post("/sessions").json()["session_id"]
     assert client.get(f"/sessions/{sid}/recurring").json() == {"items": [], "total_monthly_cost": "0.00", "total_yearly_cost": "0.00"}
+
+
+def stream(*rows):
+    return detect(hdfc_stream(*rows))[0]
+
+
+def types(item):
+    return [f["type"] for f in item.flags]
+
+
+def test_price_increase_names_both_amounts():  # E03-REQ-10
+    (f,) = stream(("2026-09-05", "199.00"), ("2026-10-05", "199.00"), ("2026-11-05", "249.00")).flags
+    assert f["type"] == "price_increase" and "199.00" in f["detail"] and "249.00" in f["detail"]
+
+
+def test_exactly_five_percent_is_not_a_price_increase():  # E03-REQ-10
+    assert stream(("2026-09-05", "200.00"), ("2026-10-05", "200.00"), ("2026-11-05", "210.00")).flags == []
+    assert types(stream(("2026-09-05", "200.00"), ("2026-10-05", "200.00"), ("2026-11-05", "210.01"))) == ["price_increase"]
+
+
+def test_varying_bills_raise_no_price_increase():  # E03-REQ-10
+    assert stream(("2026-08-05", "1297.33"), ("2026-09-05", "2400.10"), ("2026-10-05", "3100.00")).flags == []
+
+
+def test_duplicate_names_both_dates_and_does_not_double_flag_price():  # E03-REQ-11
+    item = stream(("2026-07-12", "129.00"), ("2026-08-12", "129.00"), ("2026-08-14", "129.00"), ("2026-09-12", "129.00"))
+    (f,) = item.flags
+    assert f["type"] == "duplicate" and "2026-08-12" in f["detail"] and "2026-08-14" in f["detail"]
+
+
+def test_gap_of_three_cycles_is_possibly_unused_but_one_skipped_cycle_is_not():  # E03-REQ-12
+    gap = stream(("2026-01-02", "1499.00"), ("2026-02-02", "1499.00"), ("2026-06-02", "1499.00"), ("2026-07-02", "1499.00"))
+    assert types(gap) == ["possibly_unused"] and "2026-02-02" in gap.flags[0]["detail"] and "2026-06-02" in gap.flags[0]["detail"]
+    assert stream(("2026-01-02", "99.00"), ("2026-02-02", "99.00"), ("2026-04-02", "99.00"), ("2026-05-02", "99.00")).flags == []
+    # 31-day months make one skipped cycle 61 and 62 days; neither may flag
+    assert stream(("2026-01-02", "99.00"), ("2026-02-02", "99.00"), ("2026-03-02", "99.00"), ("2026-05-02", "99.00"), ("2026-06-02", "99.00")).flags == []
+    assert stream(("2026-05-02", "99.00"), ("2026-06-02", "99.00"), ("2026-07-02", "99.00"), ("2026-09-02", "99.00"), ("2026-10-02", "99.00")).flags == []
+
+
+def test_labelled_flags_on_every_bank():  # E03-REQ-10..12
+    from autopay.ingest import parse
+    for bank in ("hdfc", "sbi", "icici", "axis", "union"):
+        want = {r["merchant"]: {f["type"] for f in r["flags"]} - {"unrecognised"} for r in json.loads((GOLDEN / bank / "labels.json").read_text())["recurring"]}
+        for name in ("statement.pdf", "statement.csv"):
+            got = {i.merchant: {f["type"] for f in i.flags} for i in detect(parse((GOLDEN / bank / name).read_bytes()))}
+            assert got == want, (bank, name)
+
+
+def test_price_increase_stays_flagged_after_the_new_price_repeats():  # golden label: rise in November, latest cycle equal
+    item = stream(("2026-10-05", "199.00"), ("2026-11-05", "249.00"), ("2026-12-05", "249.00"))
+    assert types(item) == ["price_increase"] and "2026-11-05" in item.flags[0]["detail"]

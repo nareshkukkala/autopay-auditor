@@ -58,6 +58,27 @@ def _money(v: Decimal) -> Decimal:
     return v.quantize(Decimal("0.01"), ROUND_HALF_UP)
 
 
+def flags_for(freq: str, rows: list[tuple[date, str, Decimal]]) -> list[dict]:
+    """Price increase, duplicate, possibly unused: raised by code from the item's own debits (E03-REQ-10..12)."""
+    cycle = PERIODS[freq]
+    flags, kept = [], []
+    for d, _, a in rows:  # rows are date-sorted
+        if kept and (d - kept[-1][0]).days < cycle / 2:
+            flags.append({"type": "duplicate", "detail": f"two debits on {kept[-1][0]} and {d}"})
+        else:
+            kept.append((d, a))
+    for (d0, _), (d1, _) in zip(kept, kept[1:]):
+        if (d1 - d0).days >= 2.5 * cycle:  # two missed cycles; one missed cycle is 59-62 days for monthly
+            flags.append({"type": "possibly_unused", "detail": f"no debit between {d0} and {d1}, then a debit on {d1}"})
+    # A rise stays a price increase after later cycles repeat the new price (the golden label names November, not the latest cycle).
+    # shortcut: needs the two cycles before the rise to match, so varying bills (utilities) never flag; revisit on real data
+    for i in range(1, len(kept)):
+        prev, cur = kept[i - 1][1], kept[i][1]
+        if cur > prev * Decimal("1.05") and (kept[i - 2][1] == prev if i > 1 else len(kept) == 2 or kept[2][1] == cur):
+            flags.append({"type": "price_increase", "detail": f"{prev:.2f} to {cur:.2f} on {kept[i][0]}"})
+    return flags
+
+
 def _item(merchant: str, channel: str, rows: list[tuple[date, str, Decimal]]) -> RecurringItem:
     rows.sort(key=lambda r: r[0])
     freq = frequency([r[0] for r in rows])
@@ -65,7 +86,7 @@ def _item(merchant: str, channel: str, rows: list[tuple[date, str, Decimal]]) ->
     return RecurringItem(
         merchant=merchant, raw_narration=rows[0][1], channel=channel, frequency=freq,
         amounts=[Amount(date=d, amount=a) for d, _, a in rows],
-        yearly_cost=yearly, monthly_cost=_money(yearly / 12),
+        yearly_cost=yearly, monthly_cost=_money(yearly / 12), flags=flags_for(freq, rows),
     )
 
 

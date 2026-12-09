@@ -161,3 +161,14 @@ def test_wrong_frequency_is_not_found():  # E03-REQ-01/02
 def test_gate_includes_detection_failures():  # INV-11
     d = harness.grade_detection(HDFC, detector=lambda tx: harness.detect(tx)[1:])
     assert any("OKR-2" in f for f in harness.gate([harness.grade_folder(HDFC)], T, [d]))
+
+
+def test_dropping_flags_fails_okr6():  # E03-REQ-13, INV-11
+    d = harness.grade_detection(HDFC, detector=lambda tx: [i.model_copy(update={"flags": []}) for i in harness.detect(tx)])
+    assert d.flag < T["okr6"]["passable"] and any("OKR-6" in f for f in harness.detection_gate([d], T))
+
+
+def test_extra_flag_fails_okr6():  # E03-REQ-13
+    bogus = [{"type": "duplicate", "detail": "x"}]
+    d = harness.grade_detection(HDFC, detector=lambda tx: [i.model_copy(update={"flags": bogus}) for i in harness.detect(tx)])
+    assert d.flag < T["okr6"]["passable"]

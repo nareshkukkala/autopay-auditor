@@ -16,7 +16,7 @@ from autopay.ingest import UnreadableStatement, UnsupportedFormat, parse  # noqa
 GOLDEN = ROOT / "golden"
 FILES = ("statement.pdf", "statement.csv")
 PENDING = {  # metrics that need a detector or Claude; printed as pending until E03 stories land
-    "okr5": "detector + llm", "okr6": "flag rules", "okr7": "detector + llm",
+    "okr5": "detector + llm", "okr7": "detector + llm",
 }
 
 
@@ -81,6 +81,7 @@ class Detection:
     found: int = 0  # labelled items detected with the right merchant and the full date set
     correct: int = 0  # detected items that match a labelled item the same way
     channel_ok: int = 0  # labelled items detected with the right channel
+    flags_ok: int = 0  # labelled items detected with the right code-raised flag types
     graded: bool = False
 
     @property
@@ -92,8 +93,20 @@ class Detection:
         return self.correct / self.detected if self.detected else 0.0
 
     @property
+    def flag(self) -> float:
+        return self.flags_ok / self.labelled if self.labelled else 0.0
+
+    @property
     def channel(self) -> float:
         return self.channel_ok / self.labelled if self.labelled else 0.0
+
+
+# Flag types code raises today; story 3.3 adds `unrecognised`, E04 adds the user-driven ones.
+FLAG_TYPES = {"price_increase", "duplicate", "possibly_unused"}
+
+
+def _flags(flags) -> set:
+    return {(f["type"] if isinstance(f, dict) else f.type) for f in flags} & FLAG_TYPES
 
 
 def grade_detection(folder: Path, parser: Callable[[bytes], list] = parse, detector: Callable = detect) -> Detection:
@@ -116,6 +129,7 @@ def grade_detection(folder: Path, parser: Callable[[bytes], list] = parse, detec
         out.found += len(same)
         out.correct += len(same)
         out.channel_ok += sum(1 for m in same if got[m].channel == want[m]["channel"])
+        out.flags_ok += sum(1 for m in same if _flags(got[m].flags) == _flags(want[m]["flags"]))
     return out
 
 
@@ -125,14 +139,14 @@ def grade_detection_all(golden: Path = GOLDEN, parser: Callable[[bytes], list] =
 
 def overall_detection(ds: list[Detection]) -> Detection:
     g = [d for d in ds if d.graded]
-    return Detection("overall", "", *(sum(getattr(d, k) for d in g) for k in ("labelled", "detected", "found", "correct", "channel_ok")), bool(g))
+    return Detection("overall", "", *(sum(getattr(d, k) for d in g) for k in ("labelled", "detected", "found", "correct", "channel_ok", "flags_ok")), bool(g))
 
 
-METRICS = (("okr2", "recall", "OKR-2 recurring recall"), ("okr3", "precision", "OKR-3 recurring precision"), ("okr4", "channel", "OKR-4 channel accuracy"))
+METRICS = (("okr2", "recall", "OKR-2 recurring recall"), ("okr3", "precision", "OKR-3 recurring precision"), ("okr4", "channel", "OKR-4 channel accuracy"), ("okr6", "flag", "OKR-6 flag accuracy"))
 
 
 def detection_gate(ds: list[Detection], thresholds: dict) -> list[str]:
-    """Fail below Passable for OKR-2, OKR-3, OKR-4 (INV-11, AD-10)."""
+    """Fail below Passable for OKR-2, 3, 4 and 6 (INV-11, AD-10)."""
     fails = []
     for d in [*ds, overall_detection(ds)]:
         for key, attr, label in METRICS:

@@ -16,3 +16,7 @@
 - source_plan: `_bmad-output/initiative-autopay-auditor/tickets/epic-statement-ingestion/tickets/story-user-unlocks-and-uploads-a-password-protected-statement-in-t-plan.md`
   summary: Web polish: release each qpdf wasm module after use, pre-check the 12-file and 10 MB limits in the browser, add a 375 px layout test, make e2e ports configurable for CI.
   evidence: Quick review found a module-per-decrypt memory leak and untested limits and layout; none breaks a requirement today.
+
+- source_plan: `_bmad-output/initiative-autopay-auditor/tickets/epic-recurring-detection/tickets/story-deterministic-flags-price-increase-duplicate-and-possibly-un-plan.md`
+  summary: possibly_unused is missed when only two or three debits surround a long gap, because the cycle is inferred from all gaps.
+  evidence: debits Jan, Feb, Jun give a median gap of 75 days, read as quarterly, so the 120-day gap is under 2.5 cycles; settle by inferring the cycle from the shortest regular gaps once real statements show how often this happens.
