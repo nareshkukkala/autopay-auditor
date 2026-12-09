@@ -74,3 +74,7 @@
 - source_plan: none
   summary: Resolved 2026-12-09 (web, second pass): scroll returns to the card you left; the savings bar dims while a choice saves; error and status messages are persistent live regions; feedback options sit in a fieldset; the feedback sheet is a bottom sheet; an edited dispute draft offers a rewrite when a late flag arrives; unlock frees the statement files after each use; Flow 5 is tested through to Charged after you cancelled. Not verified by test: the dimming, the bottom-sheet look, the stale-draft offer, memory release. The wasm module is dropped for collection, not proven freed.
   evidence: Web polish pass 2.
+
+- source_plan: none
+  summary: Resolved 2026-12-09: the parsed and enrich log lines no longer carry the Session id, and a filter replaces any session id in the server's request log with <session>. Not covered: a reverse proxy or host in front of the API keeps its own access log with full URLs; configure it to drop or mask /sessions/<id> paths.
+  evidence: Final review finding.

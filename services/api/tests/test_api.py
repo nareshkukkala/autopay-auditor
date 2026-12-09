@@ -167,7 +167,7 @@ def test_activation_log_is_count_only(ctx, caplog):  # E02-REQ-15, OKR-9
     with caplog.at_level(logging.INFO, logger="autopay"):
         upload(client, sid, "statement.csv")
     msgs = [r.getMessage() for r in caplog.records if r.name == "autopay"]
-    assert msgs == [f"parsed session={sid} transactions={len(expected())}"]
+    assert msgs == [f"parsed transactions={len(expected())}"]
 
 
 def test_damaged_row_fails_loudly(ctx):  # OKR-1: no silently dropped rows
@@ -190,3 +190,10 @@ def test_password_in_query_or_filename_refused(ctx):  # INV-2
 
 def test_errors_use_one_envelope(ctx):
     assert ctx[0].get("/nope").json()["error"]["code"] == "not_found"
+
+
+def test_request_log_hides_session_ids():  # INV-8: no line ties one user's calls together
+    import logging
+    rec = logging.LogRecord("uvicorn.access", logging.INFO, "", 0, '%s - "%s %s HTTP/%s" %d', ("1.2.3.4", "GET", "/sessions/4109cf7c-a1e9-466c-ac2d-55e333601c36/recurring", "1.1", 200), None)
+    assert all(f.filter(rec) for f in logging.getLogger("uvicorn.access").filters)
+    assert "4109cf7c" not in rec.getMessage() and "/sessions/<session>/recurring" in rec.getMessage()

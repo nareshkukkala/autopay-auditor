@@ -1,5 +1,6 @@
 """FastAPI app: consent, upload, delete (AD-2, AD-3, AD-8)."""
 import logging
+import re
 import os
 import threading
 import time
@@ -66,6 +67,20 @@ class CancelledBody(BaseModel):
 class ApiError(Exception):
     def __init__(self, status: int, code: str, message: str):
         self.status, self.code, self.message = status, code, message
+
+
+_UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+
+
+class _HideSessionIds(logging.Filter):
+    """The server's request log would otherwise print /sessions/<id>/... and tie a user's calls together."""
+    def filter(self, record):
+        if isinstance(record.args, tuple):
+            record.args = tuple(_UUID.sub("<session>", a) if isinstance(a, str) else a for a in record.args)
+        return True
+
+
+logging.getLogger("uvicorn.access").addFilter(_HideSessionIds())
 
 
 def create_app(store: SessionStore | None = None, consent_log: Path | None = None, claude: Client | None = None, events_per_minute: int = 600) -> FastAPI:
@@ -158,7 +173,7 @@ def create_app(store: SessionStore | None = None, consent_log: Path | None = Non
         s.transactions += added
         s.holders |= holders
         s.enriched.clear()  # new rows can change the items
-        log.info("parsed session=%s transactions=%d", s.id, len(s.transactions))  # counts only (OKR-9)
+        log.info("parsed transactions=%d", len(s.transactions))  # counts only (OKR-9)
         return {"transactions": [t.model_dump(mode="json") for t in s.transactions]}
 
     @app.delete("/sessions/{session_id}", status_code=204)
@@ -207,7 +222,7 @@ def create_app(store: SessionStore | None = None, consent_log: Path | None = Non
         if todo:  # AD-5: detect -> mask -> enrich -> report; enrich masks inside and shares the Session's request budget
             fresh = {k: e for (k, _), e in zip(todo, enrich([i for _, i in todo], claude if ask else None, tuple(s.holders), s.claude_budget))}
             s.enriched.update({k: e for k, e in fresh.items() if e.enriched})  # fallbacks are never cached  # a failed request is retried next fetch while budget remains
-            log.info("enrich session=%s claude_requests_left=%d", s.id, s.claude_budget[0])  # counts only
+            log.info("enrich claude_requests_left=%d", s.claude_budget[0])  # counts only
         items = [_with_user_input(s, s.enriched.get(k) or fresh[k]) for k in keys]
         return {"items": [i.model_dump(mode="json") for i in items], **totals(items)}
 
