@@ -2,6 +2,7 @@
 import logging
 import os
 import threading
+from decimal import Decimal
 from datetime import date
 from pathlib import Path
 
@@ -40,6 +41,12 @@ EVENTS = {
     "is_this_yours": {"answer": {"yes", "no", "not_sure"}},
     "anything_missing": {"chip": {"other_account", "yearly", "not_in_months", "nothing_missing"}},
 }
+
+
+def savings_band(yearly: str) -> str:
+    """Coarse band of the savings total, on the OKR-8 thresholds, so the log never holds an exact rupee amount (E04-REQ-11)."""
+    v = Decimal(yearly)
+    return "none" if v == 0 else "under_1000" if v < 1000 else "1000_2499" if v < 2500 else "2500_4199" if v < 4200 else "4200_plus"
 
 
 class ActionBody(BaseModel):
@@ -197,8 +204,8 @@ def create_app(store: SessionStore | None = None, consent_log: Path | None = Non
         s.actions.pop(item_id, None) if body.action is None else s.actions.__setitem__(item_id, body.action)
         out = _recurring(s, ask=False)
         log.info("event=action_set action=%s", body.action or "cleared")
-        if out["savings_yearly"] != before:  # only when the bar changes; the API's own aggregate, never a per-debit amount (OKR-8)
-            log.info("event=action_value_marked savings_yearly=%s", out["savings_yearly"])
+        if out["savings_yearly"] != before:  # only when the bar changes; a band, never an amount (OKR-8)
+            log.info("event=action_value_marked savings_band=%s", savings_band(out["savings_yearly"]))
         return out
 
     @app.post("/sessions/{session_id}/items/{item_id}/unused")

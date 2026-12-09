@@ -86,6 +86,13 @@ def test_action_value_logs_only_when_the_savings_change(ctx, caplog):
         post(client, sid, item, "action", {"action": "cancel"})
     text = [r.getMessage() for r in caplog.records if "event=action_value_marked" in r.getMessage()]
     assert len(text) == 1
+    assert re.fullmatch(r"event=action_value_marked savings_band=(none|under_1000|1000_2499|2500_4199|4200_plus)", text[0])
+    assert not re.search(r"\d\.\d\d|\d{4,}", text[0].split("=")[-1].replace("1000_2499", "").replace("2500_4199", "").replace("under_1000", "").replace("4200_plus", ""))  # no exact amount
+
+
+def test_savings_band_edges():
+    from autopay.api.app import savings_band
+    assert [savings_band(v) for v in ("0.00", "999.99", "1000.00", "2499.99", "2500.00", "4199.99", "4200.00")] == ["none", "under_1000", "1000_2499", "1000_2499", "2500_4199", "2500_4199", "4200_plus"]
 
 
 def test_savings_sums_cancel_and_dispute_only(ctx):  # E04-REQ-13
