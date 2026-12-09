@@ -58,6 +58,13 @@ def test_consent_creates_session_and_one_clean_log_line(ctx):  # E02-REQ-01
     assert line["session_id"] == sid and len(sid) == 36
 
 
+def test_consent_that_cannot_be_recorded_starts_no_session(tmp_path):  # AD-8: no record, no Session
+    client = TestClient(create_app(SessionStore(30), tmp_path))  # a directory, so the log cannot be written
+    r = client.post("/sessions")
+    assert r.status_code == 503 and r.json()["error"]["code"] == "consent_not_recorded"
+    assert "session_id" not in r.text
+
+
 def test_upload_to_unknown_session_needs_consent(ctx):  # E02-REQ-02
     r = upload(ctx[0], "00000000-0000-4000-8000-000000000000", "statement.csv")
     assert r.status_code == 403 and r.json()["error"]["code"] == "consent_required"

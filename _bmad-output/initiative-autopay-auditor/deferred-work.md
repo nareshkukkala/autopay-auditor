@@ -55,3 +55,7 @@
 - source_plan: none
   summary: Resolved 2026-12-09: the per-report key. The API writes one `report_ended marked=N savings_band=...` line as each Session that built a report ends, replacing the per-change action_value_marked line. OKR-10 is the share of report_ended lines with marked above 0; OKR-8 is read per band; OKR-9 stays report_viewed.
   evidence: Whole-build review follow-up. A Session that never built a report logs nothing.
+
+- source_plan: none
+  summary: Resolved 2026-12-09 as far as code can: consent is flushed to disk before a Session exists, a failed write returns 503 consent_not_recorded and starts no Session, and services/api/README.md says CONSENT_LOG_PATH must point at a persistent volume on hosts that reset their disk. Still the owner's: pick the host and mount that volume (or move consent to a database).
+  evidence: Whole-build review follow-up.

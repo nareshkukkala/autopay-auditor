@@ -35,7 +35,7 @@ export default function Page() {
       total.current = 0;
       setSessionId(await createSession());
     } catch (e) {
-      setMessage(`Could not start: ${(e as Error).message}`);
+      setMessage((e as Error).message === "consent_not_recorded" ? "We could not record your consent, so nothing was started. Please try again later." : `Could not start: ${(e as Error).message}`);
     }
   }
 

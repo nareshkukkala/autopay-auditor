@@ -109,7 +109,12 @@ def create_app(store: SessionStore | None = None, consent_log: Path | None = Non
     @app.post("/sessions", status_code=201)
     def create_session():
         s = store.create()
-        consent.append(consent_log, s.id, retention)
+        try:
+            consent.append(consent_log, s.id, retention)
+        except OSError:  # no record, no consent: the Session is dropped and nothing can be uploaded (AD-8)
+            store.delete(s.id)
+            log.error("consent log not writable")
+            raise ApiError(503, "consent_not_recorded", "We could not record your consent, so nothing was started. Please try again later.")
         consented.add(s.id)
         return {"session_id": s.id}
 
