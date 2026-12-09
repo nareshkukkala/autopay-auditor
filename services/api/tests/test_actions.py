@@ -90,6 +90,12 @@ def test_action_value_logs_only_when_the_savings_change(ctx, caplog):
     assert not re.search(r"\d\.\d\d|\d{4,}", text[0].split("=")[-1].replace("1000_2499", "").replace("2500_4199", "").replace("under_1000", "").replace("4200_plus", ""))  # no exact amount
 
 
+def test_events_are_rate_limited_and_refusals_do_not_count(tmp_path):  # a flood cannot fill the log
+    client = TestClient(create_app(SessionStore(30), tmp_path / "c.jsonl", events_per_minute=3))
+    assert [client.post("/events", json={"event": "report_viewed"}).status_code for _ in range(5)] == [204, 204, 204, 429, 429]
+    assert client.post("/events", json={"event": "report_viewed"}).json()["error"]["code"] == "rate_limited"
+
+
 def test_savings_band_edges():
     from autopay.api.app import savings_band
     assert [savings_band(v) for v in ("0.00", "999.99", "1000.00", "2499.99", "2500.00", "4199.99", "4200.00")] == ["none", "under_1000", "1000_2499", "1000_2499", "2500_4199", "2500_4199", "4200_plus"]

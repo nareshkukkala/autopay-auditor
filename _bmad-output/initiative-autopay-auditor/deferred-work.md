@@ -47,3 +47,7 @@
 - source_plan: story-a-user-downloads-a-one-page-savings-summary-that-matches-the-plan.md
   summary: Story 5.1 polish left open: the PDF says Possibly for items the user already confirmed as theirs on the report; Prepared-on date uses the server's time zone; savings_exported logs at build time not at save; rupee grouping lives in both lib/format.ts and report.py; no Playwright check reads the PDF or runs at phone size; a rupee glyph would need an embedded font.
   evidence: Review of story 5.1. None blocks use.
+
+- source_plan: none
+  summary: Resolved 2026-12-09: /events now has a shared 600-per-minute limit (429 rate_limited) and the consent check uses an in-memory set instead of re-reading consent.jsonl per request. Still open: consent.jsonl is a local file (needs durable storage on a host that resets its disk), and OKR-8 and OKR-10 still lack a per-report key to count one report once.
+  evidence: Whole-build review, then the log fixes.

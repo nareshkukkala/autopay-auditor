@@ -2,6 +2,8 @@
 import logging
 import os
 import threading
+import time
+from collections import deque
 from decimal import Decimal
 from datetime import date
 from pathlib import Path
@@ -66,12 +68,14 @@ class ApiError(Exception):
         self.status, self.code, self.message = status, code, message
 
 
-def create_app(store: SessionStore | None = None, consent_log: Path | None = None, claude: Client | None = None) -> FastAPI:
+def create_app(store: SessionStore | None = None, consent_log: Path | None = None, claude: Client | None = None, events_per_minute: int = 600) -> FastAPI:
     app = FastAPI(title="AutoPay Auditor API")
     store = store or SessionStore(int(os.getenv("SESSION_IDLE_MINUTES", "30")))
     consent_log = consent_log or Path(os.getenv("CONSENT_LOG_PATH", "consent.jsonl"))
     retention = int(os.getenv("CONSENT_RETENTION_DAYS", "30"))
     app.state.store = store
+    consented: set[str] = set()  # sessions that gave consent in this process; the log is append-only evidence, not read per request
+    event_times: deque[float] = deque()  # one shared window: events carry no client identity, so the limit is global (shortcut: per-client limits need an identity we avoid)
     enrich_lock = threading.Lock()  # the route runs in a threadpool; the Claude request budget is shared state
     if claude is None and os.getenv("ANTHROPIC_API_KEY"):  # no key: items take the raw-narration fallback
         claude = AnthropicClient()
@@ -96,6 +100,7 @@ def create_app(store: SessionStore | None = None, consent_log: Path | None = Non
     def create_session():
         s = store.create()
         consent.append(consent_log, s.id, retention)
+        consented.add(s.id)
         return {"session_id": s.id}
 
     @app.post("/sessions/{session_id}/statements")
@@ -105,7 +110,7 @@ def create_app(store: SessionStore | None = None, consent_log: Path | None = Non
         if any("password" in name.lower() for name in names):
             raise ApiError(400, "password_not_accepted", "Unlock the PDF in your browser before uploading.")
         s = store.get(session_id)
-        if s is None or not consent.has_consent(consent_log, session_id):
+        if s is None or session_id not in consented:
             raise ApiError(403, "consent_required", "Give consent before uploading a statement.")
         files = [v for v in form.values() if hasattr(v, "read")]
         if s.files + len(files) > MAX_FILES:
@@ -231,6 +236,12 @@ def create_app(store: SessionStore | None = None, consent_log: Path | None = Non
     @app.post("/events", status_code=204)
     def event(body: dict):
         """Count-only web events (E04-REQ-11). Unknown names, fields or free text are refused, never logged."""
+        now = time.monotonic()
+        while event_times and now - event_times[0] > 60:
+            event_times.popleft()
+        if len(event_times) >= events_per_minute:
+            raise ApiError(429, "rate_limited", "Too many events. Try again shortly.")
+        event_times.append(now)
         name = body.get("event")
         fields = {k: v for k, v in body.items() if k != "event"}
         allowed = EVENTS.get(name) if isinstance(name, str) else None

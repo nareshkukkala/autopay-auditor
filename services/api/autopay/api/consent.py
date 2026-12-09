@@ -17,15 +17,3 @@ def append(path: Path, session_id: str, retention_days: int) -> None:
     }
     with path.open("a", encoding="utf-8") as f:
         f.write(json.dumps(line) + "\n")
-
-
-def has_consent(path: Path, session_id: str) -> bool:
-    if not path.exists():
-        return False
-    for line in path.read_text(encoding="utf-8").splitlines():
-        try:
-            if json.loads(line)["session_id"] == session_id:
-                return True
-        except (ValueError, KeyError):  # a damaged line is not consent
-            continue
-    return False
