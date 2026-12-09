@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { deleteSession, sendEvent } from "@/lib/api";
+import { ApiError, deleteSession, getSummary, sendEvent } from "@/lib/api";
 import { CHANNEL, FREQUENCY, rupees } from "@/lib/format";
 import { useOnline } from "@/lib/useOnline";
 import { sorted, suggestion, view, type View } from "@/lib/report";
@@ -18,11 +18,13 @@ import { useReport, useSession } from "../session";
 const FILTERS = ["All", "Needs a look", "Decided"] as const;
 
 export default function ReportPage() {
-  const { sessionId, setSessionId, answers, lastOpened, setLastOpened, firstView } = useSession();
+  const { sessionId, setSessionId, answers, lastOpened, setLastOpened, firstView, endIfGone } = useSession();
   const { report, state, retry } = useReport(true);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
   const [leaving, setLeaving] = useState(false);
   const [wipeError, setWipeError] = useState("");
+  const [summaryError, setSummaryError] = useState("");
+  const [saving, setSaving] = useState(false);
   const [reveal, setReveal] = useState<string | null>(null);
   const online = useOnline();
   const router = useRouter();
@@ -48,6 +50,26 @@ export default function ReportPage() {
 
   if (leaving) return null;
   if (!sessionId) return <Ended />;
+
+  async function download() {
+    if (!sessionId || saving) return;
+    setSummaryError("");
+    setSaving(true);
+    try {
+      const url = URL.createObjectURL(await getSummary(sessionId));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "savings-summary.pdf";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000); // some phones finish the download after click returns
+    } catch (e) {
+      if (!endIfGone(e)) setSummaryError(e instanceof ApiError && e.message === "nothing_marked" ? "Mark an item Cancel or Dispute first." : "Could not download. Try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   async function wipe() {
     if (!sessionId) return;
@@ -112,6 +134,12 @@ export default function ReportPage() {
         </>
       )}
       <AnythingMissing />
+      <div className="card">
+        <h2>Savings summary</h2>
+        <button type="button" onClick={download} disabled={!online || marked.length === 0 || saving}>{saving ? "Preparing…" : "Download savings summary"}</button>
+        {marked.length === 0 && <p className="meta">Mark an item Cancel or Dispute to get a summary.</p>}
+        {summaryError && <p className="error" role="alert">{summaryError}</p>}
+      </div>
       <p className="meta">
         Nothing is saved after this session. Your Keep, Cancel and Dispute choices are lost if you reload this page.{" "}
         <button type="button" className="lnk" onClick={wipe}>Delete my data</button>

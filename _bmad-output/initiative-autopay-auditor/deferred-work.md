@@ -43,3 +43,7 @@
 - source_plan: story-a-user-is-asked-seven-days-later-whether-the-cancellation-wo-plan.md
   summary: Story 4.4 polish left open: Show me the steps needs a note on the upload page; full (not just blocked) storage is not detected; focus and persistent live regions after answering; the card body should show the date the due rule used; Clear all reminders has no confirmation; the reminder switch is one global preference; no test walks Flow 5 through to Charged after you cancelled.
   evidence: Review of story 4.4. None blocks use.
+
+- source_plan: story-a-user-downloads-a-one-page-savings-summary-that-matches-the-plan.md
+  summary: Story 5.1 polish left open: the PDF says Possibly for items the user already confirmed as theirs on the report; Prepared-on date uses the server's time zone; savings_exported logs at build time not at save; rupee grouping lives in both lib/format.ts and report.py; no Playwright check reads the PDF or runs at phone size; a rupee glyph would need an embedded font.
+  evidence: Review of story 5.1. None blocks use.

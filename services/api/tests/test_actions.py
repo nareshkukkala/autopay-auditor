@@ -192,3 +192,74 @@ def test_items_report_the_users_own_unused_mark(ctx):  # the web checkbox follow
     assert next(i for i in r["items"] if i["id"] == gym["id"])["unused"] is True
     r = post(client, sid, gym, "unused", {"unused": False}).json()
     assert next(i for i in r["items"] if i["id"] == gym["id"])["unused"] is False
+
+
+# ---- Story 5.1: savings summary PDF (E05-REQ-01..07) ----
+import io
+import re
+
+import pdfplumber
+
+
+def pdf_text(resp):
+    with pdfplumber.open(io.BytesIO(resp.content)) as pdf:
+        assert len(pdf.pages) == 1  # E05-REQ-05 one page
+        return " ".join(pdf.pages[0].extract_text().split())  # wrapped cells join with spaces
+
+
+def mark(client, sid, items, names, action):
+    for n in names:
+        assert post(client, sid, items[n], "action", {"action": action}).status_code == 200
+
+
+def test_summary_lists_marked_items_and_matches_the_report_total(ctx, caplog):  # E05-REQ-01, 02, 04, 06, 07
+    client, sid, items = ctx
+    mark(client, sid, items, ["IRONPEAK GYM", "CINEFLIX STREAM"], "cancel")
+    mark(client, sid, items, ["TUNEWAVE MUSIC"], "dispute")
+    total = client.get(f"/sessions/{sid}/recurring").json()["savings_yearly"]
+    with caplog.at_level(logging.INFO, logger="autopay"):
+        r = client.get(f"/sessions/{sid}/summary.pdf")
+    assert r.status_code == 200 and r.headers["content-type"] == "application/pdf"
+    text = pdf_text(r)
+    for n in ("IRONPEAK GYM", "CINEFLIX STREAM", "TUNEWAVE MUSIC"):
+        assert n in text or f"Possibly {n}" in text
+    assert {"Dispute", "decides)"} <= set(text.split()) and "not financial advice" in text  # the Action cell wraps, so check its words
+    stated = re.search(r"add up to about Rs ([\d,]+\.\d\d)", text).group(1)
+    assert stated.replace(",", "") == total  # E05-REQ-02
+    assert not any(i["raw_narration"] in text for i in items.values())  # no raw narration
+    assert "event=savings_exported items=3" in caplog.text and "IRONPEAK" not in caplog.text
+    after = client.get(f"/sessions/{sid}/recurring")
+    assert after.status_code == 200 and after.json()["savings_yearly"] == total  # E05-REQ-04 the Session stays open
+
+
+def test_summary_refuses_when_nothing_is_marked(ctx):  # E05-REQ-03
+    client, sid, _ = ctx
+    r = client.get(f"/sessions/{sid}/summary.pdf")
+    assert r.status_code == 409 and r.json()["error"]["code"] == "nothing_marked"
+    assert client.get("/sessions/nope/summary.pdf").status_code == 404
+
+
+def test_summary_caps_at_twelve_rows_with_a_rest_line():  # E05-REQ-05
+    from datetime import date
+    from autopay.report import summary_pdf
+    items = [{"merchant": f"MERCHANT{n}", "channel": "other", "action": "cancel", "monthly_cost": "10.00", "yearly_cost": f"{100 + n}.00", "merchant_confidence": "high", "is_this_yours": False} for n in range(14)]
+    with pdfplumber.open(io.BytesIO(summary_pdf(items, "1500.00", date(2026, 12, 9)))) as pdf:
+        assert len(pdf.pages) == 1
+        text = " ".join(pdf.pages[0].extract_text().split())
+    assert "MERCHANT13" in text and "MERCHANT0 " not in text and "MERCHANT1 " not in text  # the two cheapest are folded into the rest line
+    assert "and 2 more" in text and "Rs 201.00" in text  # 100 + 101 for the two cheapest
+
+
+def test_long_names_and_big_amounts_still_fit_one_page():  # E05-REQ-05
+    from datetime import date
+    from autopay.report import summary_pdf
+    items = [{"merchant": ("VERYLONGMERCHANTNAME" * 5) + str(n), "channel": "card_si", "action": "dispute", "monthly_cost": "1234567.00", "yearly_cost": f"{14814804 + n}.00", "merchant_confidence": "low", "is_this_yours": True} for n in range(15)]
+    with pdfplumber.open(io.BytesIO(summary_pdf(items, "999999999.00", date(2026, 12, 9)))) as pdf:
+        assert len(pdf.pages) == 1
+        text = " ".join(pdf.pages[0].extract_text().split())
+    assert "Rs 12,34,567.00" in text and "and 3 more" in text
+
+
+def test_indian_grouping():
+    from autopay.report import rupees
+    assert rupees("221400.00") == "Rs 2,21,400.00" and rupees("75.00") == "Rs 75.00" and rupees("1499.00") == "Rs 1,499.00"

@@ -95,3 +95,10 @@ export function sendEvent(event: string, fields: Record<string, string | number>
 }
 
 export const setCancelled = (sid: string, id: string, date: string | null) => post(`/sessions/${sid}/items/${id}/cancelled`, { date });
+
+/** Savings summary PDF as built by the API; the browser adds nothing to it. */
+export async function getSummary(sessionId: string): Promise<Blob> {
+  const r = await fetch(`${BASE}/sessions/${sessionId}/summary.pdf`);
+  if (!r.ok) return fail(r);
+  return r.blob();
+}
