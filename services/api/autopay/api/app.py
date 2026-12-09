@@ -73,7 +73,7 @@ def create_app(store: SessionStore | None = None, consent_log: Path | None = Non
             try:
                 added += parse(data)
             except UnsupportedFormat:
-                raise ApiError(422, "unsupported_format", "This statement layout is not supported yet.")
+                raise ApiError(422, "unsupported_format", "This statement layout is not supported. Supported banks: HDFC, SBI, ICICI, Axis, Union Bank.")
             except UnreadableStatement:
                 raise ApiError(422, "unreadable_statement", "A row in this statement could not be read.")
         s.files += len(files)

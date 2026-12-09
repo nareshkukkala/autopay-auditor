@@ -1,7 +1,6 @@
 # Banks whose parser must read every file; losing a parser fails the gate, not 'pending'.
-# Story 2.2 adds the other four launch banks here.
 [gate]
-require_parser = ["hdfc"]
+require_parser = ["hdfc", "sbi", "icici", "axis", "union"]
 
 # Passable fails the release gate (OKR-1, OKR-2). Good is the warning line.
 # Bands from the initiative PRD. OKR-7 is a 1-5 rating, the rest are fractions.

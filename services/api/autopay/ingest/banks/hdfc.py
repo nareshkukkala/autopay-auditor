@@ -28,7 +28,8 @@ def _row(cells: list[str]) -> Transaction:
 
 def detect_pdf(data: bytes) -> bool:
     with pdfplumber.open(io.BytesIO(data)) as pdf:
-        return "HDFC BANK" in (pdf.pages[0].extract_text() or "")
+        # title must lead the page: a narration naming HDFC must not claim another bank's PDF
+        return (pdf.pages[0].extract_text() or "").lstrip().upper().startswith("HDFC BANK")
 
 
 def parse_pdf(data: bytes) -> list[Transaction]:
@@ -39,6 +40,8 @@ def parse_pdf(data: bytes) -> list[Transaction]:
                 for cells in table:
                     if cells and cells[0] != HEADER[0] and len(cells) == len(HEADER):
                         out.append(_row(cells))
+    if not out:
+        raise ValueError("no transaction rows found")
     return out
 
 

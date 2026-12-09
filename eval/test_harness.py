@@ -1,4 +1,5 @@
 """Negative and drop-in tests for the harness itself."""
+import json
 import shutil
 from pathlib import Path
 
@@ -49,9 +50,17 @@ def test_new_folder_is_graded_without_code_change(tmp_path):  # E01-REQ-09
     assert harness.grade_all(tmp_path)[0].graded
 
 
-def test_unparsed_bank_is_pending_not_failed():  # INV-11 until story 2.2
-    s = harness.grade_folder(harness.GOLDEN / "sbi")
+def test_unparsed_layout_is_pending_not_failed(tmp_path):  # INV-11 for banks outside the required list
+    shutil.copytree(HDFC, tmp_path / "other-1")
+    (tmp_path / "other-1" / "statement.csv").write_text("unknown,layout\n1,2\n")
+    (tmp_path / "other-1" / "statement.pdf").write_bytes(b"%PDF-1.4 junk")
+    labels = tmp_path / "other-1" / "labels.json"
+    data = json.loads(labels.read_text())
+    data["bank"] = "otherbank"
+    labels.write_text(json.dumps(data))
+    s = harness.grade_folder(tmp_path / "other-1")
     assert not s.graded
+    assert not harness.gate([s], T)
     assert any("pending (no parser)" in l for l in harness.table([s], T))
 
 

@@ -8,3 +8,7 @@
 - source_plan: `_bmad-output/initiative-autopay-auditor/tickets/epic-statement-ingestion/tickets/story-a-consented-session-turns-a-statement-into-transactions-plan.md`
   summary: Strengthen the no-disk test with a 1-10 MB upload and check spooling.
   evidence: `test_nothing_written_to_disk` only lists the temp dir top level after a small PDF.
+
+- source_plan: `_bmad-output/initiative-autopay-auditor/tickets/epic-statement-ingestion/tickets/story-all-five-launch-banks-parse-at-good-accuracy-plan.md`
+  summary: Harden bank parsers for real statements: tolerant CSV headers and short rows, locale-independent month names, reject rows with no amount, reject values with more than 2 decimals instead of rounding.
+  evidence: Synthetic goldens are clean; reviewer found these gaps by reading `_table.py` and `hdfc.py`. Settle with the real anonymised statements (OQ-1).
