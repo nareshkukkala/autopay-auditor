@@ -12,6 +12,7 @@ from starlette.formparsers import MultiPartParser
 
 from autopay.api import consent
 from autopay.api.sessions import MAX_FILES, SessionStore
+from autopay.detect import detect, totals
 from autopay.ingest import UnreadableStatement, UnsupportedFormat, parse
 from autopay.models import Transaction
 
@@ -93,6 +94,14 @@ def create_app(store: SessionStore | None = None, consent_log: Path | None = Non
         if s is None:
             raise ApiError(404, "session_not_found", "No such session.")
         return {"session_id": s.id, "files": s.files, "transactions": len(s.transactions)}
+
+    @app.get("/sessions/{session_id}/recurring")
+    def recurring(session_id: str):
+        s = store.get(session_id)
+        if s is None:
+            raise ApiError(404, "session_not_found", "No such session.")
+        items = detect(s.transactions)
+        return {"items": [i.model_dump(mode="json") for i in items], **totals(items)}
 
     return app
 

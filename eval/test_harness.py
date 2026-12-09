@@ -121,3 +121,43 @@ def test_llm_tests_skipped_without_marker_and_selected_with_it(tmp_path):  # E01
 
     assert "1 passed, 1 skipped" in run()
     assert "1 passed" in run("-m", "llm") and "skipped" not in run("-m", "llm")
+
+
+def test_clean_detection_scores_full():  # E03-REQ-09
+    d = harness.grade_detection(HDFC)
+    assert d.graded and (d.recall, d.precision, d.channel) == (1.0, 1.0, 1.0)
+
+
+def test_dropping_a_mandate_item_fails_okr2():  # E03-REQ-09, INV-11
+    d = harness.grade_detection(HDFC, detector=lambda tx: harness.detect(tx)[1:])
+    assert d.recall < T["okr2"]["passable"]
+    assert any("OKR-2" in f and "hdfc" in f for f in harness.detection_gate([d], T))
+
+
+def test_invented_item_fails_okr3():  # E03-REQ-09
+    def noisy(tx):
+        items = harness.detect(tx)
+        return items + [items[0].model_copy(update={"merchant": f"GHOST {n}"}) for n in range(5)]
+
+    d = harness.grade_detection(HDFC, detector=noisy)
+    assert d.precision < T["okr3"]["passable"] and any("OKR-3" in f for f in harness.detection_gate([d], T))
+
+
+def test_wrong_channel_fails_okr4():  # E03-REQ-09
+    d = harness.grade_detection(HDFC, detector=lambda tx: [i.model_copy(update={"channel": "other"}) for i in harness.detect(tx)])
+    assert d.channel < T["okr4"]["passable"] and any("OKR-4" in f for f in harness.detection_gate([d], T))
+
+
+def test_missing_date_is_not_found():  # every debit of an item must be present
+    d = harness.grade_detection(HDFC, detector=lambda tx: [i.model_copy(update={"amounts": i.amounts[1:]}) for i in harness.detect(tx)])
+    assert d.found == 0
+
+
+def test_wrong_frequency_is_not_found():  # E03-REQ-01/02
+    d = harness.grade_detection(HDFC, detector=lambda tx: [i.model_copy(update={"frequency": "weekly"}) for i in harness.detect(tx)])
+    assert d.found < d.labelled
+
+
+def test_gate_includes_detection_failures():  # INV-11
+    d = harness.grade_detection(HDFC, detector=lambda tx: harness.detect(tx)[1:])
+    assert any("OKR-2" in f for f in harness.gate([harness.grade_folder(HDFC)], T, [d]))

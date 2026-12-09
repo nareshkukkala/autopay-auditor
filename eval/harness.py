@@ -10,13 +10,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent / "services" / "api"))
 
+from autopay.detect import detect  # noqa: E402
 from autopay.ingest import UnreadableStatement, UnsupportedFormat, parse  # noqa: E402
 
 GOLDEN = ROOT / "golden"
 FILES = ("statement.pdf", "statement.csv")
-PENDING = {  # metrics that need a detector or Claude; printed as pending until E03
-    "okr2": "detector", "okr3": "detector", "okr4": "detector",
-    "okr5": "detector + llm", "okr6": "detector", "okr7": "detector + llm",
+PENDING = {  # metrics that need a detector or Claude; printed as pending until E03 stories land
+    "okr5": "detector + llm", "okr6": "flag rules", "okr7": "detector + llm",
 }
 
 
@@ -71,12 +71,82 @@ def grade_all(golden: Path = GOLDEN, parser: Callable[[bytes], list] = parse) ->
     return [grade_folder(f, parser) for f in sorted(golden.iterdir()) if (f / "labels.json").exists()]
 
 
+@dataclass
+class Detection:
+    """OKR-2 recall, OKR-3 precision, OKR-4 channel accuracy for one folder (E03-REQ-09)."""
+    folder: str
+    bank: str = ""
+    labelled: int = 0
+    detected: int = 0
+    found: int = 0  # labelled items detected with the right merchant and the full date set
+    correct: int = 0  # detected items that match a labelled item the same way
+    channel_ok: int = 0  # labelled items detected with the right channel
+    graded: bool = False
+
+    @property
+    def recall(self) -> float:
+        return self.found / self.labelled if self.labelled else 0.0
+
+    @property
+    def precision(self) -> float:
+        return self.correct / self.detected if self.detected else 0.0
+
+    @property
+    def channel(self) -> float:
+        return self.channel_ok / self.labelled if self.labelled else 0.0
+
+
+def grade_detection(folder: Path, parser: Callable[[bytes], list] = parse, detector: Callable = detect) -> Detection:
+    labels = json.loads((folder / "labels.json").read_text())
+    want = {r["merchant"]: r for r in labels["recurring"]}
+    out = Detection(folder.name, bank=labels["bank"])
+    for name in FILES:
+        path = folder / name
+        if not path.exists():
+            continue
+        try:
+            items = detector(parser(path.read_bytes()))
+        except (UnsupportedFormat, UnreadableStatement):
+            continue  # OKR-1 and the gate report unreadable files
+        got = {i.merchant: i for i in items}
+        same = {m for m, i in got.items() if m in want and [a.date.isoformat() for a in i.amounts] == want[m]["dates"] and i.frequency == want[m]["frequency"]}
+        out.graded = True
+        out.labelled += len(want)
+        out.detected += len(items)
+        out.found += len(same)
+        out.correct += len(same)
+        out.channel_ok += sum(1 for m in same if got[m].channel == want[m]["channel"])
+    return out
+
+
+def grade_detection_all(golden: Path = GOLDEN, parser: Callable[[bytes], list] = parse, detector: Callable = detect) -> list[Detection]:
+    return [grade_detection(f, parser, detector) for f in sorted(golden.iterdir()) if (f / "labels.json").exists()]
+
+
+def overall_detection(ds: list[Detection]) -> Detection:
+    g = [d for d in ds if d.graded]
+    return Detection("overall", "", *(sum(getattr(d, k) for d in g) for k in ("labelled", "detected", "found", "correct", "channel_ok")), bool(g))
+
+
+METRICS = (("okr2", "recall", "OKR-2 recurring recall"), ("okr3", "precision", "OKR-3 recurring precision"), ("okr4", "channel", "OKR-4 channel accuracy"))
+
+
+def detection_gate(ds: list[Detection], thresholds: dict) -> list[str]:
+    """Fail below Passable for OKR-2, OKR-3, OKR-4 (INV-11, AD-10)."""
+    fails = []
+    for d in [*ds, overall_detection(ds)]:
+        for key, attr, label in METRICS:
+            if d.graded and getattr(d, attr) < thresholds[key]["passable"]:
+                fails.append(f"{label} below Passable for {d.folder}: {getattr(d, attr):.2%} < {thresholds[key]['passable']:.0%}")
+    return fails
+
+
 def overall(scores: list[Score]) -> Score:
     graded = [s for s in scores if s.graded]
     return Score("overall", sum(s.correct for s in graded), sum(s.total for s in graded), bool(graded))
 
 
-def gate(scores: list[Score], thresholds: dict) -> list[str]:
+def gate(scores: list[Score], thresholds: dict, detections: list["Detection"] | None = None) -> list[str]:
     """Release gate (INV-11). Returns failure messages; empty means pass."""
     fails = []
     required = thresholds.get("gate", {}).get("require_parser", [])
@@ -88,19 +158,26 @@ def gate(scores: list[Score], thresholds: dict) -> list[str]:
     o = overall(scores)
     if o.graded and band(o.accuracy, thresholds["okr1"]) == "fail":
         fails.append(f"OKR-1 overall below Passable: {o.accuracy:.2%}")
-    return fails
+    return fails + (detection_gate(detections, thresholds) if detections else [])
 
 
 def band(value: float, bands: dict) -> str:
     return "fail" if value < bands["passable"] else "warn" if value < bands["good"] else "ok"
 
 
-def table(scores: list[Score], thresholds: dict) -> list[str]:
+def table(scores: list[Score], thresholds: dict, detections: list[Detection] | None = None) -> list[str]:
     lines = ["OKR-1 parsing accuracy (date and amount)", f"{'folder':<10}{'correct':>14}{'accuracy':>10}  band"]
     for s in [*scores, overall(scores)]:
         if not s.graded:
             lines.append(f"{s.folder:<10}{'pending (no parser)':>24}")
             continue
         lines.append(f"{s.folder + (' (graded folders)' if s.folder == 'overall' else ''):<10}{f'{s.correct}/{s.total}':>14}{s.accuracy:>10.2%}  {band(s.accuracy, thresholds['okr1'])}")
+    for key, attr, label in METRICS:
+        if detections is None:
+            lines.append(f"{key.upper().replace('OKR', 'OKR-')}: pending (detector)")
+            continue
+        lines += ["", f"{label}", f"{'folder':<10}{'score':>10}  band"]
+        for d in [*detections, overall_detection(detections)]:
+            lines.append(f"{d.folder:<10}{getattr(d, attr):>10.2%}  {band(getattr(d, attr), thresholds[key])}" if d.graded else f"{d.folder:<10}{'pending':>10}")
     lines += [f"{k.upper().replace('OKR', 'OKR-')}: pending ({why})" for k, why in PENDING.items()]
     return lines

@@ -2,7 +2,7 @@
 [gate]
 require_parser = ["hdfc", "sbi", "icici", "axis", "union"]
 
-# Passable fails the release gate (OKR-1, OKR-2). Good is the warning line.
+# Passable fails the release gate (OKR-1 to OKR-4, OKR-6). Good is the warning line.
 # Bands from the initiative PRD. OKR-7 is a 1-5 rating, the rest are fractions.
 [okr1]  # parsing accuracy
 passable = 0.98

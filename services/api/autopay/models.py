@@ -14,3 +14,23 @@ class Transaction(BaseModel):
     debit: Money
     credit: Money
     balance: Money
+
+
+class Amount(BaseModel):
+    date: date
+    amount: Money
+
+
+class RecurringItem(BaseModel):
+    """One recurring item in the source PRD output schema. Fields owned by later stories stay null."""
+    merchant: str
+    raw_narration: str
+    category: str | None = None
+    channel: str
+    frequency: str
+    amounts: list[Amount]
+    monthly_cost: Money
+    yearly_cost: Money
+    flags: list[dict] = []
+    merchant_confidence: str | None = None
+    explanation: str | None = None

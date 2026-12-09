@@ -18,5 +18,5 @@ def pytest_collection_modifyitems(config, items):
 
 def pytest_terminal_summary(terminalreporter):
     terminalreporter.section("golden-set OKR scores")
-    for line in harness.table(harness.grade_all(), harness.load_thresholds()):
+    for line in harness.table(harness.grade_all(), harness.load_thresholds(), harness.grade_detection_all()):
         terminalreporter.write_line(line)

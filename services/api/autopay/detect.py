@@ -1,0 +1,95 @@
+"""Recurring detection: pure code, no Claude (INV-3). Mandate debits group by merchant (E03-REQ-01..08)."""
+import re
+from collections import defaultdict
+from datetime import date
+from decimal import ROUND_HALF_UP, Decimal
+from statistics import median
+
+from autopay.models import Amount, RecurringItem, Transaction
+
+# (channel, regex with a `m` group for the merchant) per bank layout, in the golden-set order hdfc, sbi, icici, axis, union.
+MANDATE = [
+    ("upi_autopay", r"^UPI-AUTOPAY-(?P<m>.+?)-\S+@\S+-\d+$"),
+    ("upi_autopay", r"^BY TRANSFER-UPI/DR/\d+/(?P<m>.+?)/MANDATE$"),
+    ("upi_autopay", r"^UPI/\d+/AUTOPAY/(?P<m>.+?)/\S+@\S+$"),
+    ("upi_autopay", r"^UPI/MANDATE/\d+/(?P<m>.+?)/\S+@\S+$"),
+    ("upi_autopay", r"^UPIAR/\d+/DR/(?P<m>.+?)/\S+@\S+$"),
+    ("card_si", r"^SI-CARD XX\d+ (?P<m>.+)$"),
+    ("card_si", r"^SI DEBIT CARD \d+ (?P<m>.+)$"),
+    ("card_si", r"^SI/CC XX\d+/(?P<m>.+)$"),
+    ("card_si", r"^CARD SI/\d+/(?P<m>.+)$"),
+    ("card_si", r"^SI:\d+:(?P<m>.+)$"),
+    ("nach_ecs", r"^ACH D- (?P<m>.+?)-UMRN\d+$"),
+    ("nach_ecs", r"^NACH DR UMRN\d+ (?P<m>.+)$"),
+    ("nach_ecs", r"^ACH/(?P<m>.+?)/UMRN\d+$"),
+    ("nach_ecs", r"^NACH-DR-(?P<m>.+?)-UMRN\d+$"),
+    ("nach_ecs", r"^NACH:UMRN\d+:(?P<m>.+)$"),
+]
+# Other debits (card, UPI to a payee). They never join a mandate item (E03-REQ-04) but may repeat as an "other" item.
+PLAIN = [
+    r"^POS XX\d+ (?P<m>.+)$", r"^UPI-(?P<m>.+?)-\S+@\S+-\d+-PAYMENT$",
+    r"^POS ATM PURCH (?P<m>.+?) XX\d+$", r"^TO TRANSFER-UPI/DR/\d+/(?P<m>.+?)/\S+@\S+$",
+    r"^POS/XX\d+/(?P<m>.+)$", r"^UPI/\d+/(?P<m>.+?)/\S+@\S+/PAYMENT$",
+    r"^POS/(?P<m>.+?)/XX\d+$", r"^UPI/P2M/\d+/(?P<m>.+?)/\S+@\S+$",
+    r"^POS:\d+:(?P<m>.+)$", r"^UPIAB/\d+/DR/(?P<m>.+?)/\S+@\S+$",
+]
+PERIODS = {"weekly": 7, "monthly": 30, "quarterly": 91, "yearly": 365}
+PER_YEAR = {"weekly": 52, "monthly": 12, "quarterly": 4, "yearly": 1}
+MIN_OTHER = 3  # shortcut: a repeating non-mandate payee needs 3 debits at a regular interval, tune on real statements
+TOL = 0.2  # shortcut: gaps within 20% of the period count as regular
+
+
+def frequency(dates: list[date]) -> str:
+    """Nearest period to the median gap; a single debit is yearly (E03-REQ-02, E03-REQ-05)."""
+    if len(dates) < 2:
+        return "yearly"
+    gap = median((b - a).days for a, b in zip(dates, dates[1:]))
+    return min(PERIODS, key=lambda f: abs(gap - PERIODS[f]))
+
+
+def _regular(dates: list[date]) -> bool:
+    if len(dates) < MIN_OTHER:
+        return False
+    f = PERIODS[frequency(dates)]
+    return all(abs((b - a).days - f) <= f * TOL for a, b in zip(dates, dates[1:]))
+
+
+def _money(v: Decimal) -> Decimal:
+    return v.quantize(Decimal("0.01"), ROUND_HALF_UP)
+
+
+def _item(merchant: str, channel: str, rows: list[tuple[date, str, Decimal]]) -> RecurringItem:
+    rows.sort(key=lambda r: r[0])
+    freq = frequency([r[0] for r in rows])
+    yearly = _money(rows[-1][2] * PER_YEAR[freq])  # latest amount times debits per year
+    return RecurringItem(
+        merchant=merchant, raw_narration=rows[0][1], channel=channel, frequency=freq,
+        amounts=[Amount(date=d, amount=a) for d, _, a in rows],
+        yearly_cost=yearly, monthly_cost=_money(yearly / 12),
+    )
+
+
+def detect(transactions: list[Transaction]) -> list[RecurringItem]:
+    mandate: dict[tuple[str, str], list] = defaultdict(list)
+    plain: dict[str, list] = defaultdict(list)
+    for t in transactions:
+        if t.debit <= 0:
+            continue
+        hit = next(((c, m) for c, rx in MANDATE if (m := re.match(rx, t.description))), None)
+        if hit:
+            mandate[(hit[1]["m"].strip(), hit[0])].append((t.date, t.description, t.debit))
+            continue
+        m = next((m for rx in PLAIN if (m := re.match(rx, t.description))), None)
+        if m:
+            plain[m["m"].strip()].append((t.date, t.description, t.debit))
+    items = [_item(name, ch, rows) for (name, ch), rows in mandate.items()]
+    taken = {name for name, _ in mandate}
+    items += [_item(n, "other", r) for n, r in plain.items() if n not in taken and _regular(sorted(x[0] for x in r))]
+    return sorted(items, key=lambda i: (i.amounts[0].date, i.merchant))
+
+
+def totals(items: list[RecurringItem]) -> dict:
+    return {
+        "total_monthly_cost": f"{sum((i.monthly_cost for i in items), Decimal(0)):.2f}",
+        "total_yearly_cost": f"{sum((i.yearly_cost for i in items), Decimal(0)):.2f}",
+    }
