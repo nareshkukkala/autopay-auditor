@@ -30,6 +30,9 @@ def _group(head: str) -> str:
     return ",".join(reversed(parts))
 
 
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]  # not strftime: it follows the server locale
+
+
 def name(item: dict, confirmed: frozenset[str] = frozenset()) -> str:
     """confirmed: ids the user answered Yes to on the report, which clears is_this_yours but never low confidence (same as lib/report.ts)."""
     unsure = item.get("merchant_confidence") == "low" or (item.get("is_this_yours") and item.get("id") not in confirmed)
@@ -57,7 +60,7 @@ def summary_pdf(items: list[dict], savings_yearly: str, generated: date, confirm
     out = io.BytesIO()
     SimpleDocTemplate(out, pagesize=A4, title="Savings summary", leftMargin=15 * mm, rightMargin=15 * mm, topMargin=15 * mm, bottomMargin=15 * mm).build([
         Paragraph("Savings summary", styles["Title"]),
-        Paragraph(f"Prepared on {generated.strftime('%d %b %Y')}", styles["Normal"]),
+        Paragraph(f"Prepared on {generated.day:02d} {MONTHS[generated.month - 1]} {generated.year}", styles["Normal"]),
         Spacer(1, 6 * mm),
         Paragraph(f"The items you marked add up to about <b>{rupees(savings_yearly)}</b> a year.", styles["Heading2"]),
         table,

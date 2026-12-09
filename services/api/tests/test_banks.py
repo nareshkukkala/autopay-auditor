@@ -91,6 +91,19 @@ def test_union_amount_suffix_variants():
         assert str(getattr(t, side)) == "1000.00"
 
 
+def test_month_names_ignore_the_server_locale():
+    import locale
+    from autopay.ingest.banks._table import _date
+    from datetime import date
+    assert _date("05 Mar 2026", "%d %b %Y") == date(2026, 3, 5)
+    try:
+        locale.setlocale(locale.LC_TIME, "de_DE.UTF-8")  # would turn Mar into Mrz if the parser used strptime directly
+    except locale.Error:
+        pass
+    assert _date("05 Dec 2026", "%d %b %Y") == date(2026, 12, 5)
+    locale.setlocale(locale.LC_TIME, "C")
+
+
 def test_parsers_refuse_to_round_or_guess():  # deferred hardening
     from autopay.ingest.banks import _table
     import pytest

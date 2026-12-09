@@ -93,3 +93,7 @@
 - source_plan: none
   summary: Resolved 2026-12-09: the reminder switch is per item. Cancel starts a reminder unless that item's switch was turned off; the old global preference is gone (a stored autopay.remind value is ignored). Clear all reminders also forgets the per-item opt-outs.
   evidence: Owner request.
+
+- source_plan: none
+  summary: Resolved 2026-12-09: bank date parsing and the PDF date no longer depend on the server locale for month names; services/api/Dockerfile added (consent path /data/consent.jsonl on a volume). The Dockerfile was never built, because the Docker daemon was not running here.
+  evidence: Last code-fixable items. What remains needs real statements, an API key and raters, guidance review, grievance URLs, a host (mount the volume, mask session ids in its request log), CSV holder names, and proof that unlock frees its memory.

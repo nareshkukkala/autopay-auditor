@@ -24,6 +24,18 @@ class BankSpec:
     amount_col: int | None = None  # one column holding "1,000.00 Dr" or "1,000.00 Cr"
 
 
+MONTHS = ('jan feb mar apr may jun jul aug sep oct nov dec').split()
+
+
+def _date(text: str, fmt: str):
+    """strptime, but month names are always English, whatever the server's locale."""
+    if "%b" in fmt:
+        parts = text.split()
+        text = " ".join(str(MONTHS.index(p[:3].lower()) + 1).zfill(2) if p[:3].lower() in MONTHS and not p.isdigit() else p for p in parts)
+        fmt = fmt.replace("%b", "%m")
+    return datetime.strptime(text, fmt).date()
+
+
 def _money(text: str) -> Decimal:
     text = (text or "").replace(",", "").strip()
     if not text:
@@ -49,7 +61,7 @@ def _row(spec: BankSpec, cells: list[str]) -> Transaction:
         if debit == credit == 0:
             raise ValueError("row has no amount")
     return Transaction(
-        date=datetime.strptime(cells[spec.date_col].strip(), spec.date_fmt).date(),
+        date=_date(cells[spec.date_col].strip(), spec.date_fmt),
         description=" ".join((cells[spec.desc_col] or "").split()),
         debit=debit,
         credit=credit,
