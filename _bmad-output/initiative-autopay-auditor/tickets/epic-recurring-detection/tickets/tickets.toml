@@ -1,0 +1,44 @@
+[[entry]]
+id = 1
+type = "story"
+title = "A parsed session yields a complete recurring list with channel and cost"
+description = "From a Session's transactions the API returns every recurring debit as an item with merchant, channel, frequency and monthly and yearly cost, written by code. The harness scores recall, precision and channel accuracy on the golden set."
+verify = "Through the API: upload the synthetic HDFC statement and fetch recurring items; they match the golden labels, and pytest eval/ prints OKR-2, OKR-3 and OKR-4 as numbers."
+covers = ["E03-REQ-01", "E03-REQ-02", "E03-REQ-03", "E03-REQ-04", "E03-REQ-05", "E03-REQ-06", "E03-REQ-07", "E03-REQ-08", "E03-REQ-09"]
+okrs = ["OKR-2", "OKR-3", "OKR-4", "OKR-8"]
+invariants = ["INV-3", "INV-9"]
+context = ["_bmad-output/initiative-autopay-auditor/arch-spine-autopay-auditor.md", "eval/golden/README.md"]
+after = ["2.2", "1.2"]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Deterministic flags: price increase, duplicate and possibly unused"
+description = "Each recurring item carries the price-increase, duplicate and possibly-unused flags raised by code from its debits. The harness scores flag accuracy on the golden set."
+verify = "The synthetic statement's streaming, music and gym items get exactly their labelled flags; pytest eval/ prints OKR-6 as a number."
+covers = ["E03-REQ-10", "E03-REQ-11", "E03-REQ-12", "E03-REQ-13"]
+okrs = ["OKR-6"]
+invariants = ["INV-3"]
+context = ["_bmad-output/initiative-autopay-auditor/arch-spine-autopay-auditor.md", "eval/golden/README.md"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Masked narrations get Claude names, categories and explanations"
+description = "The service masks every narration, asks Claude for a merchant name, category, explanation and confidence, validates the reply and falls back to the raw narration. Low-confidence items get the unrecognised flag and an Is this yours prompt."
+verify = "A test captures every Claude request and finds only masked text; a reply holding a rupee amount or date is replaced; pytest eval/ -m llm prints OKR-5 and OKR-7."
+covers = ["E03-REQ-14", "E03-REQ-15", "E03-REQ-16", "E03-REQ-17", "E03-REQ-18", "E03-REQ-19", "E03-REQ-20", "E03-REQ-21"]
+okrs = ["OKR-5", "OKR-6", "OKR-7"]
+invariants = ["INV-3", "INV-4", "INV-5", "INV-6", "INV-9", "INV-10"]
+context = ["_bmad-output/initiative-autopay-auditor/arch-spine-autopay-auditor.md", "eval/golden/README.md"]
+after = [2]
+hitl = true
+risk = "high"
+refine = true
