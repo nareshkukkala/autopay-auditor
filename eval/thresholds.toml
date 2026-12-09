@@ -1,0 +1,34 @@
+# Banks whose parser must read every file; losing a parser fails the gate, not 'pending'.
+# Story 2.2 adds the other four launch banks here.
+[gate]
+require_parser = ["hdfc"]
+
+# Passable fails the release gate (OKR-1, OKR-2). Good is the warning line.
+# Bands from the initiative PRD. OKR-7 is a 1-5 rating, the rest are fractions.
+[okr1]  # parsing accuracy
+passable = 0.98
+good = 0.99
+
+[okr2]  # recurring recall
+passable = 0.92
+good = 0.95
+
+[okr3]  # recurring precision
+passable = 0.85
+good = 0.90
+
+[okr4]  # channel accuracy
+passable = 0.85
+good = 0.90
+
+[okr5]  # merchant naming (llm)
+passable = 0.80
+good = 0.85
+
+[okr6]  # flag accuracy
+passable = 0.80
+good = 0.85
+
+[okr7]  # explanation rating (llm)
+passable = 3.5
+good = 4.0

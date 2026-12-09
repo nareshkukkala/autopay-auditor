@@ -1,0 +1,114 @@
+"""Negative and drop-in tests for the harness itself."""
+import shutil
+from pathlib import Path
+
+import harness
+from autopay.ingest import parse
+
+T = harness.load_thresholds()
+HDFC = harness.GOLDEN / "hdfc"
+
+
+def test_clean_parse_scores_full():  # E01-REQ-06
+    s = harness.grade_folder(HDFC)
+    assert s.graded and s.correct == s.total and s.accuracy == 1.0
+
+
+def test_dropping_three_percent_fails_okr1():  # E01-REQ-07
+    def lossy(data):
+        rows = parse(data)
+        return rows[: int(len(rows) * 0.97)]
+
+    s = harness.grade_folder(HDFC, lossy)
+    assert harness.band(s.accuracy, T["okr1"]) == "fail"
+
+
+def test_right_date_wrong_amount_is_wrong():  # E01-REQ-06 accuracy rule
+    def wrong_amount(data):
+        rows = parse(data)
+        rows[0] = rows[0].model_copy(update={"debit": rows[0].debit + 1})
+        return rows
+
+    s = harness.grade_folder(HDFC, wrong_amount)
+    assert s.correct == s.total - 2  # one row each in the PDF and the CSV
+
+
+def test_between_passable_and_good_warns():  # E01-REQ-07
+    assert harness.band(0.985, T["okr1"]) == "warn"
+    assert harness.band(0.995, T["okr1"]) == "ok"
+
+
+def test_strict_threshold_fails():  # E01-REQ-08
+    assert harness.band(0.999, {"passable": 1.0, "good": 1.0}) == "fail"
+
+
+def test_new_folder_is_graded_without_code_change(tmp_path):  # E01-REQ-09
+    shutil.copytree(HDFC, tmp_path / "hdfc-2")
+    names = [s.folder for s in harness.grade_all(tmp_path)]
+    assert names == ["hdfc-2"]
+    assert harness.grade_all(tmp_path)[0].graded
+
+
+def test_unparsed_bank_is_pending_not_failed():  # INV-11 until story 2.2
+    s = harness.grade_folder(harness.GOLDEN / "sbi")
+    assert not s.graded
+    assert any("pending (no parser)" in l for l in harness.table([s], T))
+
+
+def test_unreadable_matching_file_counts_wrong():  # a broken parser must not pass silently
+    from autopay.ingest import UnreadableStatement
+
+    def broken(_):
+        raise UnreadableStatement
+
+    s = harness.grade_folder(HDFC, broken)
+    assert s.graded and s.correct == 0
+
+
+def test_gate_names_okr1_and_folder_when_rows_dropped():  # E01-REQ-07
+    def lossy(data):
+        rows = parse(data)
+        return rows[: int(len(rows) * 0.97)]
+
+    fails = harness.gate([harness.grade_folder(HDFC, lossy)], T)
+    assert any("OKR-1" in f and "hdfc" in f for f in fails)
+
+
+def test_gate_reads_bands_from_a_thresholds_file(tmp_path):  # E01-REQ-08
+    strict = tmp_path / "t.toml"
+    strict.write_text((harness.ROOT / "thresholds.toml").read_text().replace("passable = 0.98", "passable = 1.01"))
+    assert harness.gate([harness.grade_folder(HDFC)], harness.load_thresholds(strict))
+    assert not harness.gate([harness.grade_folder(HDFC)], T)
+
+
+def test_required_parser_that_stops_matching_fails_the_gate():  # INV-11
+    def no_match(_):
+        raise harness.UnsupportedFormat
+
+    fails = harness.gate([harness.grade_folder(HDFC, no_match)], T)
+    assert any("no longer reads" in f for f in fails)
+
+
+def test_extra_parsed_rows_count_wrong():  # OKR-1 accuracy rule
+    def padded(data):
+        rows = parse(data)
+        return rows + rows[:3]
+
+    s = harness.grade_folder(HDFC, padded)
+    assert s.correct < s.total
+
+
+def test_llm_tests_skipped_without_marker_and_selected_with_it(tmp_path):  # E01-REQ-10
+    import subprocess
+    import sys
+
+    conftest = (harness.ROOT / "conftest.py").read_text().replace("import harness\n", "")
+    conftest = conftest.replace("    terminalreporter.section", "    return\n    terminalreporter.section")
+    (tmp_path / "conftest.py").write_text(conftest)
+    (tmp_path / "test_x.py").write_text("import pytest\n@pytest.mark.llm\ndef test_x():\n    pass\ndef test_y():\n    pass\n")
+
+    def run(*args):
+        return subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *args], cwd=tmp_path, capture_output=True, text=True).stdout
+
+    assert "1 passed, 1 skipped" in run()
+    assert "1 passed" in run("-m", "llm") and "skipped" not in run("-m", "llm")
