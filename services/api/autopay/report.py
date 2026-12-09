@@ -30,12 +30,13 @@ def _group(head: str) -> str:
     return ",".join(reversed(parts))
 
 
-def name(item: dict) -> str:
-    unsure = item.get("merchant_confidence") == "low" or item.get("is_this_yours")
+def name(item: dict, confirmed: frozenset[str] = frozenset()) -> str:
+    """confirmed: ids the user answered Yes to on the report, which clears is_this_yours but never low confidence (same as lib/report.ts)."""
+    unsure = item.get("merchant_confidence") == "low" or (item.get("is_this_yours") and item.get("id") not in confirmed)
     return f"Possibly {item['merchant']}" if unsure else item["merchant"]  # same rule as the report; never the raw narration
 
 
-def summary_pdf(items: list[dict], savings_yearly: str, generated: date) -> bytes:
+def summary_pdf(items: list[dict], savings_yearly: str, generated: date, confirmed: frozenset[str] = frozenset()) -> bytes:
     """items: report items already holding Cancel or Dispute, as the API returns them."""
     ranked = sorted(items, key=lambda i: Decimal(i["yearly_cost"]), reverse=True)
     shown, rest = ranked[:MAX_ROWS], ranked[MAX_ROWS:]
@@ -44,7 +45,7 @@ def summary_pdf(items: list[dict], savings_yearly: str, generated: date) -> byte
     right = ParagraphStyle("right", parent=cell, alignment=2)
     p = lambda text, st=cell: Paragraph(text.replace("&", "&amp;").replace("<", "&lt;"), st)  # every cell wraps, none spills over a neighbour
     rows = [[p("Payment"), p("How it is paid"), p("Action"), p("Monthly", right), p("Yearly", right)]]
-    rows += [[p(name(i)[:48]), p(CHANNEL.get(i["channel"], "Other")), p(ACTION[i["action"]]), p(rupees(i["monthly_cost"]), right), p(rupees(i["yearly_cost"]), right)] for i in shown]
+    rows += [[p(name(i, confirmed)[:48]), p(CHANNEL.get(i["channel"], "Other")), p(ACTION[i["action"]]), p(rupees(i["monthly_cost"]), right), p(rupees(i["yearly_cost"]), right)] for i in shown]
     if rest:
         total = sum((Decimal(i["yearly_cost"]) for i in rest), Decimal(0))
         rows.append([p(f"and {len(rest)} more, yearly"), p(""), p(""), p(""), p(rupees(f"{total:.2f}"), right)])

@@ -280,3 +280,11 @@ def test_long_names_and_big_amounts_still_fit_one_page():  # E05-REQ-05
 def test_indian_grouping():
     from autopay.report import rupees
     assert rupees("221400.00") == "Rs 2,21,400.00" and rupees("75.00") == "Rs 75.00" and rupees("1499.00") == "Rs 1,499.00"
+
+
+def test_a_yes_answer_drops_possibly_from_the_pdf_but_low_confidence_keeps_it():
+    from autopay.report import name
+    unsure = {"id": "a", "merchant": "Netflix", "merchant_confidence": "high", "is_this_yours": True}
+    assert name(unsure) == "Possibly Netflix"
+    assert name(unsure, frozenset({"a"})) == "Netflix"
+    assert name({**unsure, "merchant_confidence": "low"}, frozenset({"a"})) == "Possibly Netflix"

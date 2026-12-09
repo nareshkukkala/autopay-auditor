@@ -85,3 +85,7 @@
 - source_plan: none
   summary: Cannot be fixed in code. Real anonymised statements (OQ-1) for parser and flag tuning and for CSV holder names; ANTHROPIC_API_KEY plus two raters for OKR-5 and OKR-7; guidance.json review and bank grievance URLs; a product call on the PDF's Possibly label after a Yes answer and on a per-bank reminder switch; a host with a persistent volume.
   evidence: Needs a person or data this repository does not have.
+
+- source_plan: none
+  summary: Resolved 2026-12-09: the PDF drops Possibly for items you answered Yes on the report. The browser sends only those item ids with the download (?mine=); the API keeps no answer. Low-confidence names still say Possibly, as on the report. No end-to-end test opens the PDF after a Yes.
+  evidence: Owner request after the final review.

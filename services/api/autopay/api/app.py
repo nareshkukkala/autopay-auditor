@@ -190,7 +190,7 @@ def create_app(store: SessionStore | None = None, consent_log: Path | None = Non
         return {"session_id": s.id, "files": s.files, "transactions": len(s.transactions)}
 
     @app.get("/sessions/{session_id}/summary.pdf")
-    def summary(session_id: str):
+    def summary(session_id: str, mine: str = ""):
         """One-page savings summary of items marked Cancel or Dispute; built in memory, the Session stays open (E05-REQ-01..07)."""
         s = store.get(session_id)
         if s is None:
@@ -200,7 +200,8 @@ def create_app(store: SessionStore | None = None, consent_log: Path | None = Non
         marked = [i for i in payload["items"] if i["action"] in ("cancel", "dispute")]
         if not marked:
             raise ApiError(409, "nothing_marked", "Mark an item Cancel or Dispute first.")
-        pdf = summary_pdf(marked, payload["savings_yearly"], date.today())
+        confirmed = frozenset(mine.split(",")) & {i["id"] for i in marked}  # item ids only, answered Yes on the report; nothing else is read from the query
+        pdf = summary_pdf(marked, payload["savings_yearly"], date.today(), confirmed)
         log.info("event=savings_exported items=%d", len(marked))  # count only (OKR-8)
         return Response(pdf, media_type="application/pdf", headers={"Content-Disposition": 'attachment; filename="savings-summary.pdf"'})
 

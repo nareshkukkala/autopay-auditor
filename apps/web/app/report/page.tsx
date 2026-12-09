@@ -60,7 +60,7 @@ export default function ReportPage() {
     setSummaryError("");
     setSaving(true);
     try {
-      const url = URL.createObjectURL(await getSummary(sessionId));
+      const url = URL.createObjectURL(await getSummary(sessionId, Object.keys(answers).filter((id) => answers[id] === "yes")));
       const a = document.createElement("a");
       a.href = url;
       a.download = "savings-summary.pdf";
