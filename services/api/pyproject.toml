@@ -13,6 +13,9 @@ dependencies = [
     "uvicorn==0.56.0",
 ]
 
+[tool.vercel]
+entrypoint = "autopay.api.app:app"
+
 [dependency-groups]
 dev = [
     "pytest>=9.2",
